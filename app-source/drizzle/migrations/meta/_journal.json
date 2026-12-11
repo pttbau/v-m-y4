@@ -1,0 +1,13 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1795686565161,
+      "tag": "0000_private_financial_snapshot_api",
+      "breakpoints": true
+    }
+  ]
+}

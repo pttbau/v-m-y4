@@ -1,0 +1,27 @@
+{
+  "notice": "Synthetic only. Not user data. Not executed or uploaded.",
+  "snapshot": {
+    "app": "vi-may",
+    "version": 2,
+    "createdAt": "2026-12-03T00:00:00.000Z",
+    "shifts": [
+      { "id": "test-day", "date": "2026-12-31", "start": "08:00", "end": "17:00", "breakMinutes": 60, "place": "Synthetic daytime", "hourlyRate": 25000 },
+      { "id": "test-night", "date": "2026-12-31", "start": "22:00", "end": "02:00", "breakMinutes": 30, "place": "Synthetic overnight", "hourlyRate": 25000 },
+      { "id": "test-midnight", "date": "2024-02-29", "start": "19:00", "end": "00:00", "breakMinutes": 0, "place": "Synthetic midnight", "hourlyRate": 25000 }
+    ],
+    "wallet": { "version": 4, "accounts": [], "incomes": [], "movements": [], "categories": [{ "id": "other", "label": "Khác", "color": "gray", "icon": "other" }] },
+    "deletedShiftIds": []
+  },
+  "invalidVariants": [
+    { "start": "08:00", "end": "08:00", "breakMinutes": 0, "expected": "PT422" },
+    { "start": "22:00", "end": "02:00", "breakMinutes": 240, "expected": "PT422" },
+    { "start": "22:00", "end": "02:00", "breakMinutes": -1, "expected": "PT422" },
+    { "start": "22:00", "end": "02:00", "breakMinutes": 0.5, "expected": "PT422" }
+  ],
+  "timezoneMatrix": ["UTC", "Asia/Ho_Chi_Minh", "America/Los_Angeles"],
+  "accountPlan": {
+    "A": "Create a dedicated test Auth user later; do not fabricate a production session.",
+    "B": "Create a second dedicated test Auth user later; verify cannot read/write A snapshot.",
+    "concurrency": "Two authenticated staging clients read same revision; one write succeeds and the other returns PT409. SQL Editor admin is not proof of JWT/RLS or concurrency."
+  }
+}
