@@ -1,0 +1,5 @@
+SOURCE: current uncommitted working source from fix/cloud-sync-overnight; no historical commit claim.
+WEB-UPLOAD-STAGING.zip: previously built staging artifact, not rebuilt from current source. Extract this inner ZIP for index.html/assets/_redirects/_headers/robots.txt.
+Do not upload this whole source bundle to Netlify Drop. Never apply SQL/migrations automatically.
+.env, *.local, credentials, node_modules, .git excluded. Configure backend privately before build.
+Current source may include later work not in the older WEB artifact.
