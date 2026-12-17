@@ -10,7 +10,7 @@ import { formatDate, primaryBtn, secondaryBtn } from '@/features/wallet/accountM
 import { useWallet } from '@/features/wallet/useWallet'
 import { formatMoney, todayIso } from '@/features/wallet/walletLogic'
 import { formatClockTime, weekdayLabel } from '@/lib/format'
-import { isPaidWork, kindLabels, scheduleKind } from './shiftKind'
+import { isPaidWork, kindLabels, scheduleKind, kindColors, scheduleStyle } from './shiftKind'
 import FreeSlotsPanel from './FreeSlotsPanel'
 import AddShiftModal from './AddShiftModal'
 import GoogleCalendarImportModal from './GoogleCalendarImportModal'
@@ -129,6 +129,9 @@ export default function ShiftCalendarPage({ focusShiftId }: { focusShiftId?: str
               </button>
             )}
           </div>
+          <ul aria-label="Màu loại lịch" className="mb-3 flex flex-wrap gap-x-4 gap-y-2 text-xs text-ink">
+            {Object.entries(kindLabels).map(([key, label]) => <li key={key} className="inline-flex items-center gap-1.5"><span aria-hidden="true" className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: kindColors[key as keyof typeof kindColors].accent }} />{label}</li>)}
+          </ul>
           <div className="grid grid-cols-7 gap-1 text-center text-xs font-medium text-ink-soft">
             {WEEKDAYS.map((d) => <div key={d} className="py-1">{d}</div>)}
           </div>
@@ -151,14 +154,14 @@ export default function ShiftCalendarPage({ focusShiftId }: { focusShiftId?: str
                   </span>
                   {/* Điện thoại: chấm; màn rộng: giờ ca */}
                   <span className="flex justify-center gap-0.5 sm:hidden">
-                    {list.slice(0, 3).map((s) => <i key={s.id} className="h-1.5 w-1.5 rounded-full bg-sky-dark" />)}
+                    {list.slice(0, 3).map((s) => <i key={s.id} title={kindLabels[scheduleKind(s)]} className="h-2 w-2 rounded-full" style={{ backgroundColor: kindColors[scheduleKind(s)].accent }} />)}
                   </span>
                   <span className="hidden flex-col gap-0.5 sm:flex">
                     {list.slice(0, 2).map((s) => (
-                      <span key={s.id} className={`truncate rounded-md px-1 py-0.5 text-[11px] font-medium leading-tight ${
-                        s.source?.type === 'google-calendar' ? 'bg-lavender text-lavender-dark' : 'bg-sky text-sky-dark'
+                      <span key={s.id} style={scheduleStyle(s)} title={kindLabels[scheduleKind(s)]} className={`truncate rounded-md px-1 py-0.5 text-[11px] font-medium leading-tight ${
+                        'text-ink'
                       }`}>
-                        {time(s.start)}–{time(s.end)}
+                        {kindLabels[scheduleKind(s)]} · {time(s.start)}–{time(s.end)}
                       </span>
                     ))}
                     {list.length > 2 && <span className="px-1 text-[11px] text-ink-soft">+{list.length - 2} ca</span>}
@@ -186,9 +189,9 @@ export default function ShiftCalendarPage({ focusShiftId }: { focusShiftId?: str
                 const receipt = receiptForShift(wallet.data, s.id)
                 return (
                   <li key={s.id}>
-                    <button type="button" onClick={() => setDialog({ kind: 'view', shift: s })} className="w-full rounded-2xl bg-sky/40 p-3 text-left text-sm transition hover:bg-sky/60">
+                    <button type="button" onClick={() => setDialog({ kind: 'view', shift: s })} style={scheduleStyle(s)} className="w-full rounded-2xl p-3 text-left text-sm text-ink transition hover:brightness-95">
                       <div className="flex items-center justify-between gap-2">
-                        <p className="font-medium">{time(s.start)} – {time(s.end)}</p>
+                        <p className="font-medium">{kindLabels[scheduleKind(s)]} · {time(s.start)} – {time(s.end)}</p>
                         <p className="font-semibold">{isPaidWork(s) ? formatMoney(shiftPay(s)) : `${kindLabels[scheduleKind(s)]} · Không tính lương`}</p>
                       </div>
                       <p className="mt-0.5 truncate text-xs text-ink-soft">{s.place || 'Chưa ghi nơi làm'} · {formatMinutes(shiftWorkedMinutes(s))}</p>

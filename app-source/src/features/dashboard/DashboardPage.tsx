@@ -8,7 +8,7 @@ import MonthSwitcher, { monthLabel } from '@/components/common/MonthSwitcher'
 import StatCard from '@/components/common/StatCard'
 import ConfirmModal from '@/features/income/ConfirmModal'
 import AddShiftModal from '@/features/shifts/AddShiftModal'
-import { isPaidWork, kindLabels, scheduleKind } from '@/features/shifts/shiftKind'
+import { isPaidWork, kindLabels, scheduleKind, scheduleStyle } from '@/features/shifts/shiftKind'
 import { formatMinutes, shiftPay } from '@/features/shifts/shiftPay'
 import { useShifts, type WorkShift } from '@/features/shifts/useShifts'
 import { formatDate, typeMeta } from '@/features/wallet/accountMeta'
@@ -258,14 +258,14 @@ function ShiftItem({ shift: s, today, muted = false }: { shift: WorkShift; today
   return (
     <li>
       <Link
-        to="/lich-lam" search={{ shift: s.id }}
+        to="/lich-lam" search={{ shift: s.id }} style={scheduleStyle(s)}
         className={`flex items-center gap-3 rounded-2xl p-3 transition ${muted ? 'bg-cream/80 hover:bg-sky/30' : 'bg-sky/40 hover:bg-sky/60'}`}
       >
         <div className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-white/80 text-center text-xs leading-tight">
           <span><b className="block text-sm">{s.date === today ? 'Nay' : weekdayLabel(s.date)}</b>{formatDayMonth(s.date)}</span>
         </div>
         <div className="min-w-0 flex-1 text-sm">
-          <p className="font-medium">{formatClockTime(s.start)} – {formatClockTime(s.end)}</p>
+          <p className="font-medium">{kindLabels[scheduleKind(s)]} · {formatClockTime(s.start)} – {formatClockTime(s.end)}</p>
           <p className="truncate text-xs text-ink-soft">{s.place || 'Chưa ghi nơi làm'}</p>
         </div>
         <span className="shrink-0 text-sm font-semibold">{isPaidWork(s) ? formatMoney(shiftPay(s)) : kindLabels[scheduleKind(s)]}</span>
