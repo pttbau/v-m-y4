@@ -7,6 +7,8 @@ if (!url || !key || !/^https:\/\/[^/]+\/?$/.test(url) || !/^sb_publishable_[A-Za
 }
 export default defineConfig({
   envDefine: false,
+  // Match the known-working local fetch-bundle layout rather than CI auto-detection.
+  nitro: { preset: 'cloudflare-module', output: { dir: '.output', serverDir: '.output/server', publicDir: '.output/public' } },
   tanstackStart: { server: { entry: 'server' }, spa: { enabled: true, maskPath: '/', prerender: { outputPath: '/index.html' } } },
   vite: {
     envDir: false,
