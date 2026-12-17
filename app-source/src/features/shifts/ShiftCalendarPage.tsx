@@ -10,6 +10,7 @@ import { formatDate, primaryBtn, secondaryBtn } from '@/features/wallet/accountM
 import { useWallet } from '@/features/wallet/useWallet'
 import { formatMoney, todayIso } from '@/features/wallet/walletLogic'
 import { formatClockTime, weekdayLabel } from '@/lib/format'
+import FreeSlotsPanel from './FreeSlotsPanel'
 import AddShiftModal from './AddShiftModal'
 import GoogleCalendarImportModal from './GoogleCalendarImportModal'
 import { formatMinutes, segmentPay, segmentWorkedMinutes, shiftPay, shiftWorkedMinutes } from './shiftPay'
@@ -106,6 +107,8 @@ export default function ShiftCalendarPage({ focusShiftId }: { focusShiftId?: str
           </button>
         </div>
       </div>
+
+      {selected && <FreeSlotsPanel date={selected} shifts={shifts} error={error} />}
 
       {error && <p className="rounded-xl bg-blush/40 px-3 py-2 text-sm text-blush-dark">Không lưu được dữ liệu: {error}</p>}
 

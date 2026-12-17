@@ -1,3 +1,4 @@
+import FreeSlotsPanel from './FreeSlotsPanel'
 import { newShiftDefaults } from './newShiftDefaults'
 import DateInput from '@/components/common/DateInput'
 import { useState, type FormEvent } from 'react'
@@ -63,7 +64,7 @@ export default function AddShiftModal({ open, onClose, onSaved, shift, defaultDa
       hourlyRate: String(segment.hourlyRate),
     })) ?? [],
   )
-  const { addShift, updateShift } = useShifts()
+  const { addShift, updateShift, shifts: scheduledShifts, error: scheduleError } = useShifts()
   const { submitting: saving, run } = useSubmitLock()
   const [error, setError] = useState<string | null>(null)
   const [overlapWarning, setOverlapWarning] = useState<{
@@ -283,6 +284,8 @@ export default function AddShiftModal({ open, onClose, onSaved, shift, defaultDa
               <TimePicker24 label="Giờ kết thúc" value={end} onChange={changeEnd} />
             </label>
           </div>
+
+          <FreeSlotsPanel date={date} shifts={scheduledShifts ?? []} draft={{ id: '__draft__', date, start, end }} excludeId={shift?.id} error={scheduleError} />
 
           {!editing && <div className="rounded-2xl border border-sage-dark/20 bg-sage/15 p-3">
             <label className="flex items-center gap-2 font-medium"><input type="checkbox" checked={automaticPay} onChange={(event) => {

@@ -147,14 +147,20 @@ export function receiveShiftIncome(data: WalletData, shift: WorkShift, input: Re
   }
 }
 
+export const unpaidShiftsFingerprint = (shifts: readonly WorkShift[]) => JSON.stringify(
+  shifts.map(s => [s.id, s.date, s.start, s.end, s.breakMinutes, s.hourlyRate, s.place, s.segments ?? null])
+    .sort((a, b) => String(a[0]).localeCompare(String(b[0]))),
+)
+
 /** Nhận đồng loạt mọi ca chưa có biên nhận, giữ từng khoản thu gắn với đúng ca để chống trùng. */
 export function receiveAllUnpaidShiftIncome(
   data: WalletData,
   shifts: WorkShift[],
-  input: Pick<ReceiveInput, 'accountId' | 'date' | 'note'>,
+  input: Pick<ReceiveInput, 'accountId' | 'date' | 'note'> & { expectedFingerprint?: string },
   ctx: OpContext,
 ): OpResult {
   const candidates = shifts.filter((shift) => !receiptForShift(data, shift.id))
+  if (input.expectedFingerprint !== undefined && input.expectedFingerprint !== unpaidShiftsFingerprint(candidates)) return { ok: false, error: 'Danh sách ca hoặc tiền lương đã thay đổi. Hãy đóng và mở lại xác nhận để kiểm tra tổng mới.' }
   if (candidates.length === 0) return { ok: false, error: 'Không có ca chưa nhận tiền.' }
 
   let next = data

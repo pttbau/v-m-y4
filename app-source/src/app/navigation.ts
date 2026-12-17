@@ -5,7 +5,7 @@ import {
 
 export const APP_NAME = 'Ví Mây '
 
-export type NavPath = '/' | '/lich-lam' | '/thu-nhap' | '/chi-tieu' | '/tai-khoan' | '/bao-cao' | '/cai-dat'
+export type NavPath = '/doi-soat-luong' | '/' | '/lich-lam' | '/thu-nhap' | '/chi-tieu' | '/tai-khoan' | '/bao-cao' | '/cai-dat'
 
 export interface NavItem {
   path: NavPath
@@ -18,6 +18,7 @@ export interface NavItem {
 export const NAV_ITEMS: NavItem[] = [
   { path: '/', label: 'Tổng quan', icon: LayoutDashboard, description: 'Bức tranh tài chính của bạn trong một màn hình.' },
   { path: '/lich-lam', label: 'Lịch làm', icon: CalendarDays, description: 'Quản lý ca làm, giờ làm và lương theo ca.' },
+  { path: '/doi-soat-luong', label: 'Đối soát lương', icon: CalendarDays, description: 'Xem trước và đối chiếu lương tháng, chưa chốt tiền.' },
   { path: '/thu-nhap', label: 'Thu nhập', icon: TrendingUp, description: 'Theo dõi lương và các khoản thu.' },
   { path: '/chi-tieu', label: 'Chi tiêu', icon: TrendingDown, description: 'Ghi lại và phân loại các khoản chi.' },
   { path: '/tai-khoan', label: 'Ví & tài khoản', icon: Landmark, description: 'Tiền mặt, ngân hàng, ví điện tử và chuyển tiền.' },

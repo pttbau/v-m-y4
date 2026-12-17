@@ -42,10 +42,10 @@ it('renders split-rate shift income with segment count and complete pay rather t
 it('opens a confirmation for bulk receipt and submits through the existing atomic wallet operation', async () => {
   walletMocks.applyWithShifts.mockClear()
   render(<IncomePage />)
-  const button = await screen.findByRole('button', { name: /Nhận tiền tất cả ca chưa nhận/ })
+  const button = await screen.findByRole('button', { name: /Nhận tất cả các ca/ })
   fireEvent.click(button)
 
-  const dialog = await screen.findByRole('dialog', { name: 'Nhận tiền tất cả ca' })
+  const dialog = await screen.findByRole('dialog', { name: 'Nhận tất cả các ca' })
   expect(within(dialog).getByText('2 ca chưa nhận')).toBeInTheDocument()
   expect(within(dialog).getByText(/345\.000đ/)).toBeInTheDocument()
   fireEvent.click(within(dialog).getByRole('button', { name: 'Xác nhận nhận tiền' }))

@@ -90,7 +90,7 @@ export default function IncomePage() {
 
       {unpaidShifts.length > 0 && (
         <button type="button" onClick={() => setDialog({ kind: 'receive-all-shifts' })} className={primaryBtn}>
-          <CheckCircle2 className="h-4 w-4" /> Nhận tiền tất cả ca chưa nhận ({unpaidShifts.length})
+          <CheckCircle2 className="h-4 w-4" /> Nhận tất cả các ca ({unpaidShifts.length})
         </button>
       )}
 

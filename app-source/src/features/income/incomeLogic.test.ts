@@ -5,7 +5,7 @@ import type { OpContext, OpResult, WalletData } from '@/features/wallet/types'
 import { balanceOf, createAccount, emptyWallet, transfer } from '@/features/wallet/walletLogic'
 import {
   buildIncomeItems, createManualIncome, deleteManualIncome, receiveAllUnpaidShiftIncome, receiveManualIncome, receiveShiftIncome, summarizeIncome,
-  undoReceipt, updateManualIncome,
+  undoReceipt, updateManualIncome, unpaidShiftsFingerprint,
 } from './incomeLogic'
 
 let n = 0
@@ -18,6 +18,16 @@ function wallet() {
   const d = must(createAccount(emptyWallet(), { name: 'MB Bank', type: 'bank', balance: 0, color: 'sky', note: '' }, ctx()))
   return { d, acc: d.accounts[0]! }
 }
+
+it('blocks bulk receipt if reviewed shifts or salary changed', () => {
+  const { d, acc } = wallet()
+  const input = { accountId: acc.id, date: '2026-11-25', note: '', expectedFingerprint: unpaidShiftsFingerprint([shift()]) }
+  expect(receiveAllUnpaidShiftIncome(d, [shift({ hourlyRate: 30000 })], input, ctx()).ok).toBe(false)
+  expect(receiveAllUnpaidShiftIncome(d, [shift(), shift({ id: 'new' })], input, ctx()).ok).toBe(false)
+  const next = must(receiveAllUnpaidShiftIncome(d, [shift()], input, ctx()))
+  expect(balanceOf(acc.id, next.movements)).toBe(200000)
+  expect(receiveAllUnpaidShiftIncome(next, [shift()], input, ctx()).ok).toBe(false)
+})
 
 describe('Tiền công dự kiến từ ca làm', () => {
   it('subtracts the unpaid break: 08:00–17:00 with 60 min break at 25.000đ/h = 200.000đ', () => {

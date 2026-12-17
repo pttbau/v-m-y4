@@ -8,6 +8,7 @@ import { formatMoney, todayIso } from '@/features/wallet/walletLogic'
 import type { WalletAccount } from '@/features/wallet/types'
 import type { WorkShift } from '@/features/shifts/useShifts'
 import { shiftPay } from '@/features/shifts/shiftPay'
+import { unpaidShiftsFingerprint } from './incomeLogic'
 import { useSubmitLock } from '@/hooks/useSubmitLock'
 
 interface Props {
@@ -15,7 +16,7 @@ interface Props {
   accounts: WalletAccount[]
   balances: Record<string, number>
   onClose: () => void
-  onSubmit: (input: { accountId: string; date: string; note: string }) => Promise<string | null>
+  onSubmit: (input: { accountId: string; date: string; note: string; expectedFingerprint: string }) => Promise<string | null>
 }
 
 export default function ReceiveAllShiftsModal({ shifts, accounts, balances, onClose, onSubmit }: Props) {
@@ -28,7 +29,7 @@ export default function ReceiveAllShiftsModal({ shifts, accounts, balances, onCl
   const submit = async (event: FormEvent) => {
     event.preventDefault()
     setError(null)
-    const result = await run(() => onSubmit({ accountId, date, note: 'Nhận tiền nhiều ca làm' }))
+    const result = await run(() => onSubmit({ accountId, date, note: 'Nhận tiền nhiều ca làm', expectedFingerprint: unpaidShiftsFingerprint(shifts) }))
     if (!result.started) return
     if (result.error) return setError(result.error)
     onClose()
@@ -36,7 +37,7 @@ export default function ReceiveAllShiftsModal({ shifts, accounts, balances, onCl
 
   return (
     <Modal
-      title="Nhận tiền tất cả ca"
+      title="Nhận tất cả các ca"
       icon={CheckCircle2}
       tint="sage"
       onClose={onClose}
