@@ -1,0 +1,143 @@
+/*
+ * Tailwind v4 entry. Keep every @import in this top block. Web fonts load via <link> in __root.tsx.
+ */
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Ví Mây design system: pastel palette (cream, sage, blush, butter, sky, lavender, ink).
+ * Each tint has a soft DEFAULT (backgrounds/accents) and a -dark tone (text/icons, enough contrast).
+ * shadcn variables are mapped onto the same palette so library pieces match.
+ */
+@theme inline {
+  --font-sans: "Be Vietnam Pro", ui-sans-serif, system-ui, sans-serif;
+  --shadow-soft: 0 4px 24px -8px oklch(0.36 0.017 159.1 / 0.1);
+
+  --color-cream: var(--vm-cream);
+  --color-sage: var(--vm-sage);
+  --color-sage-dark: var(--vm-sage-dark);
+  --color-blush: var(--vm-blush);
+  --color-blush-dark: var(--vm-blush-dark);
+  --color-butter: var(--vm-butter);
+  --color-butter-dark: var(--vm-butter-dark);
+  --color-sky: var(--vm-sky);
+  --color-sky-dark: var(--vm-sky-dark);
+  --color-lavender: var(--vm-lavender);
+  --color-lavender-dark: var(--vm-lavender-dark);
+  --color-ink: var(--vm-ink);
+  --color-ink-soft: var(--vm-ink-soft);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 16px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-ring-offset-background: var(--background);
+}
+
+:root {
+  --vm-cream: oklch(0.982 0.004 91.4);
+  --vm-sage: oklch(0.777 0.036 146.5);
+  --vm-sage-dark: oklch(0.515 0.045 148.1);
+  --vm-blush: oklch(0.864 0.036 2.6);
+  --vm-blush-dark: oklch(0.548 0.082 7.6);
+  --vm-butter: oklch(0.922 0.053 91.8);
+  --vm-butter-dark: oklch(0.556 0.089 93.4);
+  --vm-sky: oklch(0.923 0.019 248);
+  --vm-sky-dark: oklch(0.531 0.075 250.6);
+  --vm-lavender: oklch(0.918 0.023 308.2);
+  --vm-lavender-dark: oklch(0.514 0.095 299.2);
+  --vm-ink: oklch(0.36 0.017 159.1);
+  --vm-ink-soft: oklch(0.592 0.017 158);
+
+  /* Biểu đồ: màu riêng cho từng danh mục chi tiêu (cùng tông pastel, đủ đậm để phân biệt). */
+  --vm-cat-amber: oklch(0.78 0.11 85);
+  --vm-cat-blue: oklch(0.66 0.08 245);
+  --vm-cat-rose: oklch(0.7 0.1 5);
+  --vm-cat-violet: oklch(0.62 0.1 300);
+  --vm-cat-teal: oklch(0.72 0.08 210);
+  --vm-cat-pink: oklch(0.76 0.08 330);
+  --vm-cat-green: oklch(0.66 0.07 150);
+  --vm-cat-peach: oklch(0.8 0.07 20);
+  --vm-cat-brown: oklch(0.68 0.08 60);
+  --vm-cat-gray: oklch(0.72 0.02 160);
+
+  --radius: 0.75rem;
+  --background: var(--vm-cream);
+  --foreground: var(--vm-ink);
+  --card: oklch(1 0 0);
+  --card-foreground: var(--vm-ink);
+  --popover: oklch(1 0 0);
+  --popover-foreground: var(--vm-ink);
+  --primary: var(--vm-sage-dark);
+  --primary-foreground: var(--vm-cream);
+  --secondary: var(--vm-lavender);
+  --secondary-foreground: var(--vm-lavender-dark);
+  --muted: oklch(0.955 0.006 120);
+  --muted-foreground: var(--vm-ink-soft);
+  --accent: var(--vm-lavender);
+  --accent-foreground: var(--vm-ink);
+  --destructive: var(--vm-blush-dark);
+  --destructive-foreground: var(--vm-cream);
+  --border: oklch(0.36 0.017 159.1 / 0.08);
+  --input: oklch(0.36 0.017 159.1 / 0.12);
+  --ring: var(--vm-sage);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  body {
+    background-color: var(--color-cream);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+/* Màu danh mục chi tiêu: gắn data-cat="<màu>" rồi dùng cat-chip / cat-dot. */
+[data-cat='amber'] { --cat: var(--vm-cat-amber); }
+[data-cat='blue'] { --cat: var(--vm-cat-blue); }
+[data-cat='rose'] { --cat: var(--vm-cat-rose); }
+[data-cat='violet'] { --cat: var(--vm-cat-violet); }
+[data-cat='teal'] { --cat: var(--vm-cat-teal); }
+[data-cat='pink'] { --cat: var(--vm-cat-pink); }
+[data-cat='green'] { --cat: var(--vm-cat-green); }
+[data-cat='peach'] { --cat: var(--vm-cat-peach); }
+[data-cat='brown'] { --cat: var(--vm-cat-brown); }
+[data-cat='gray'] { --cat: var(--vm-cat-gray); }
+
+@utility cat-chip {
+  background-color: color-mix(in oklch, var(--cat, var(--vm-cat-gray)) 28%, white);
+  color: color-mix(in oklch, var(--cat, var(--vm-cat-gray)) 72%, black);
+}
+@utility cat-dot {
+  background-color: var(--cat, var(--vm-cat-gray));
+}

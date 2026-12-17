@@ -1,0 +1,202 @@
+{
+  "baseCommit": "9890ba54cc667c4cb272eb806ddcc96e31451851",
+  "source": "local recovery; historical source commit unavailable",
+  "sourceBuildDate": "2026-11-26T10:52:57.832Z",
+  "files": [
+    {
+      "path": "src/lib/financeSync.ts",
+      "existed": false,
+      "sourceSha256": "62f033536b627186f0af2c4c214ec282e6c1c76d97d60e462164923b232641ef"
+    },
+    {
+      "path": "src/lib/financeSync.test.ts",
+      "existed": false,
+      "sourceSha256": "46dcce677f11330c0e86927db1700790c6e9cefb1402288f12eb8df5a218eb0a"
+    },
+    {
+      "path": "src/lib/cloudTransport.ts",
+      "existed": false,
+      "sourceSha256": "da6aee244a432c92c7e486be4e9db35e53b7ec94e1666c1a13dfc8167f7843c7"
+    },
+    {
+      "path": "src/lib/cloudTransport.test.ts",
+      "existed": false,
+      "sourceSha256": "673934ae2b9b167994dbc39cde13371a48a289d904726b49ac2cfd58eb934f17"
+    },
+    {
+      "path": "src/lib/financeStorage.ts",
+      "existed": false,
+      "sourceSha256": "94f4be4870f72f0a3b459775c2efd452f4aa7b65030c3a5fa021323d87a516fd"
+    },
+    {
+      "path": "src/lib/financeStorage.test.ts",
+      "existed": false,
+      "sourceSha256": "da11716119f751388335c06e0664c1c784c1e45959644810cb4d663b5cbd95d6"
+    },
+    {
+      "path": "src/lib/installAccountSnapshot.ts",
+      "existed": false,
+      "sourceSha256": "f4af8efcca959d55221de6ca12f4b9a1794ca46ae36473eec37cc0586651c3ea"
+    },
+    {
+      "path": "src/lib/installAccountSnapshot.test.ts",
+      "existed": false,
+      "sourceSha256": "10a8f7f31fd1b31c49f96172e3cf390a0d6f8f0295dd89caac2d4dca3f4b0213"
+    },
+    {
+      "path": "src/features/settings/CloudAccountProvider.tsx",
+      "existed": false,
+      "sourceSha256": "6e8002421d9116adb3f38a23bc0da7f47f6736f98c8e2e1f09a179eb2fdc5c28"
+    },
+    {
+      "path": "src/features/settings/CloudAccountProvider.test.tsx",
+      "existed": false,
+      "sourceSha256": "50c0c2572f18f292ea712ad46929ba2fffb12c18c2860d96fe7b6d6e72b2ccd9"
+    },
+    {
+      "path": "src/features/settings/CloudAccountSettings.tsx",
+      "existed": false,
+      "sourceSha256": "e8886a34ecd5b3aa13102c59c2efbf2857ef28d762163ed09f99eec06fc7fc85"
+    },
+    {
+      "path": "src/features/settings/GoogleCalendarSettings.tsx",
+      "existed": false,
+      "sourceSha256": "6e90c7aeab67ce723c9bf01318332f6385e6512930f11209e2a302819f214f97"
+    },
+    {
+      "path": "src/features/settings/GoogleCalendarSettings.test.tsx",
+      "existed": false,
+      "sourceSha256": "487554ebe2a91c1ebe107bf4ad3f553c1a5730589bc4666edd7252bc3b6b049b"
+    },
+    {
+      "path": "src/features/shifts/shiftTime.ts",
+      "existed": false,
+      "sourceSha256": "d1974aecc9601c5a49b2ef8ee66863972c36e0d6e69079b7e295634f296d32aa"
+    },
+    {
+      "path": "src/features/shifts/shiftPay.ts",
+      "existed": true,
+      "sourceSha256": "08e76cf30fc62e4fa028b8e804a6e2c13b7114ebe45554f4fa01eeba5158cc64"
+    },
+    {
+      "path": "src/features/shifts/shiftPay.test.ts",
+      "existed": false,
+      "sourceSha256": "26735a442490293c9de14a2a75ca62288ba0e653bb0ad53948cf42ce058e7cf8"
+    },
+    {
+      "path": "src/features/shifts/shiftOverlap.ts",
+      "existed": true,
+      "sourceSha256": "ac24a121c8444dee882a7369d3add8780129e731cec3a5e212e82faa501ab1b4"
+    },
+    {
+      "path": "src/features/shifts/shiftOverlap.test.ts",
+      "existed": true,
+      "sourceSha256": "9eba16942edbdb43fd2fa3b7b638f29b350775ce9b16272942b3b8c76b34ddcd"
+    },
+    {
+      "path": "src/features/shifts/shiftStorage.ts",
+      "existed": true,
+      "sourceSha256": "1fc5c8d220c7d6eb3125969a804cd1b17d22fac41206bd0b7b9ef0061e832b5d"
+    },
+    {
+      "path": "src/features/shifts/useShifts.ts",
+      "existed": true,
+      "sourceSha256": "ecf1f907a50255e4155b699482b2448f77632cded3d3e1665fdb4f23a31503c7"
+    },
+    {
+      "path": "src/features/shifts/AddShiftModal.tsx",
+      "existed": true,
+      "sourceSha256": "bc1195532494c1a28d82d537871af1cbd7cc00fe17cc9d7eb653560320dec26e"
+    },
+    {
+      "path": "src/features/shifts/GoogleCalendarImportModal.tsx",
+      "existed": false,
+      "sourceSha256": "590b3341b497fb18d4e935dcecada44f351a4e1f180b5ef2efaae535635cb659"
+    },
+    {
+      "path": "src/features/shifts/ShiftCalendarPage.tsx",
+      "existed": true,
+      "sourceSha256": "bcf706c08de371362951d72c1b01e62a73c0123320c554eb616ce9e5c4142e64"
+    },
+    {
+      "path": "src/lib/appBackup.ts",
+      "existed": true,
+      "sourceSha256": "1dd0a0c8be3d4194ba3dd749faadf29d603e58e239016c80cabf69b2a14dd140"
+    },
+    {
+      "path": "src/lib/storageConcurrency.ts",
+      "existed": true,
+      "sourceSha256": "d1edf1b115a7cc07324bae22ff366b1011c45faf48ae2751ca9740a89443177a"
+    },
+    {
+      "path": "src/components/common/DateInput.tsx",
+      "existed": false,
+      "sourceSha256": "7f8a509bea6dadc9e0f6d3976c8bd6f531dcbe1302531f6f43e6f2f613c98e4c"
+    },
+    {
+      "path": "src/components/common/DateInput.test.tsx",
+      "existed": false,
+      "sourceSha256": "5639591aa13b77c530d69e1ba955ee6e5d7d3ce7a938402362f5258a3133823a"
+    },
+    {
+      "path": "src/components/common/TimePicker24.tsx",
+      "existed": true,
+      "sourceSha256": "fc37b86abb45a4130bbc4dc9c43f7673eeeee361a47c004636517420e06c6c2e"
+    },
+    {
+      "path": "src/components/ui/calendar.tsx",
+      "existed": true,
+      "sourceSha256": "e883f2245873fdf360764f77fc8f391426bef5776c6397537012c46970ebd6ee"
+    },
+    {
+      "path": "src/components/ui/popover.tsx",
+      "existed": true,
+      "sourceSha256": "e892683a797038e60179c8f7b9abbc3936f9a36b6b34debef1e5fb939b61dffc"
+    },
+    {
+      "path": "src/features/wallet/Modal.tsx",
+      "existed": true,
+      "sourceSha256": "87d4417161a4c63e7b5a4ca3030d9a3f040b0d04e359ffc42ab6930d761bc484"
+    },
+    {
+      "path": "src/features/google-calendar/googleCalendarApi.test.ts",
+      "existed": false,
+      "sourceSha256": "5100f1ad4edf521f6f4fef5dba35aa8861185caf3aac4819cf043f17095e3b2b"
+    },
+    {
+      "path": "src/features/google-calendar/googleCalendarApi.ts",
+      "existed": false,
+      "sourceSha256": "5467a75659b5474e413903eeda78ff6426771486d554d466e36afb2f86d9c6d4"
+    },
+    {
+      "path": "src/features/google-calendar/GoogleCalendarProvider.tsx",
+      "existed": false,
+      "sourceSha256": "0df8ceb570416c5058e58a942530ba8971abd476d80411fd15de68d3a7a728fa"
+    },
+    {
+      "path": "src/features/google-calendar/googleEventMapping.test.ts",
+      "existed": false,
+      "sourceSha256": "48c800149ab54f3e24881f302ac5f8e1e5ad9a255a69c6f8661ee57dd6f5bb37"
+    },
+    {
+      "path": "src/features/google-calendar/googleEventMapping.ts",
+      "existed": false,
+      "sourceSha256": "9866d6a64368dd483bb910a58a6659bd0a9a4493af1d336eb5f8d0e11b684a88"
+    },
+    {
+      "path": "src/features/google-calendar/googleShiftSync.test.tsx",
+      "existed": false,
+      "sourceSha256": "99f16568b46cc6fad0f39979dac92e968a880442ee8520884e167684b158713d"
+    },
+    {
+      "path": "src/features/google-calendar/googleShiftSync.ts",
+      "existed": false,
+      "sourceSha256": "abce1ffef633567bbf470a43edc2eaed36e87c82025b6241a2e829762edf0dcd"
+    },
+    {
+      "path": "src/features/google-calendar/useGoogleShiftSync.ts",
+      "existed": false,
+      "sourceSha256": "9b6d093f52820493382ed505cdb8a9f8f6725f15cdf709737e52e4c468f4bfe1"
+    }
+  ]
+}
