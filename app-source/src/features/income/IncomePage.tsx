@@ -1,3 +1,4 @@
+import { isPaidWork } from '@/features/shifts/shiftKind'
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import {
@@ -59,7 +60,7 @@ export default function IncomePage() {
     filter === 'all' ? true : filter === 'manual' ? i.origin === 'manual' : i.origin !== 'manual',
   )
   const ready = wallet.ready && month !== null
-  const unpaidShifts = shifts.filter((shift) => !logic.receiptForShift(wallet.data, shift.id))
+  const unpaidShifts = shifts.filter((shift) => isPaidWork(shift) && !logic.receiptForShift(wallet.data, shift.id))
 
   const receive = (item: IncomeItem, input: logic.ReceiveInput) =>
     item.shift

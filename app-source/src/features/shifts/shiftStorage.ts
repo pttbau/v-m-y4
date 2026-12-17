@@ -1,3 +1,4 @@
+import { kindLabels, type ScheduleKind } from './shiftKind'
 import { financeStorage } from '@/lib/financeStorage'
 import type { Shift } from '@/types'
 import { readStoredJson, writeStoredJson, type StorageReadResult } from '@/lib/persistentStorage'
@@ -13,6 +14,7 @@ export interface GoogleCalendarShiftSource {
 }
 
 export type WorkShift = Shift & {
+  kind?: ScheduleKind | undefined
   breakMinutes: number
   /** Không có = ca một mức lương, tương thích toàn bộ dữ liệu cũ. */
   segments?: PayRateSegment[] | undefined
@@ -88,6 +90,7 @@ export function parseShiftsSnapshot(value: unknown, options: ShiftParseOptions =
     }
     if (ids.has(item['id'])) throw new Error(`Ca làm bị trùng mã: ${item['id']}.`)
     ids.add(item['id'])
+    if (item['kind'] !== undefined && (typeof item['kind'] !== 'string' || !Object.hasOwn(kindLabels, item['kind']))) throw new Error('Loại lịch không hợp lệ.')
     const duration = shiftDurationMinutes(item['start'], item['end'])
     if (duration <= 0) throw new Error(`Ca làm thứ ${index + 1} phải có thời lượng lớn hơn 0 phút.`)
     const breakMinutes = item['breakMinutes'] === undefined && !strict ? 0 : item['breakMinutes']

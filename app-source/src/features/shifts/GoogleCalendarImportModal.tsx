@@ -1,4 +1,5 @@
 import { newShiftDefaults } from './newShiftDefaults'
+import { kindLabels } from './shiftKind'
 import DateInput from '@/components/common/DateInput'
 import { useMemo, useState, type FormEvent } from 'react'
 import {
@@ -148,6 +149,7 @@ export default function GoogleCalendarImportModal({ onClose }: { onClose: () => 
             throw new Error(`Ca “${draft.place}” có chia mức lương hoặc thời gian nghỉ không còn phù hợp; hãy sửa thủ công.`)
           }
           await saveWithOverlap('update', {
+            kind: existing.kind ?? draft.kind ?? 'unclassified',
             date: draft.date,
             start: draft.start,
             end: draft.end,
@@ -159,6 +161,7 @@ export default function GoogleCalendarImportModal({ onClose }: { onClose: () => 
           }, existing)
         } else {
           await saveWithOverlap('add', {
+            kind: draft.kind ?? 'unclassified',
             date: draft.date,
             start: draft.start,
             end: draft.end,
@@ -291,6 +294,7 @@ export default function GoogleCalendarImportModal({ onClose }: { onClose: () => 
             <span className="text-xs text-ink-soft">Đã chọn {selectedDrafts.length}</span>
           </div>
 
+          <p className="rounded-xl bg-cream/80 p-3 text-sm text-ink-soft">Chỉ sự kiện loại Công việc được tính lương. Sự kiện chưa phân loại, Lịch học và Cá nhân không tạo lương dự kiến. Có thể chọn loại theo lịch trong Cài đặt; cập nhật giữ phân loại đã lưu của từng bản ghi.</p>
           {selectedNewCount > 0 && <p className="rounded-xl bg-butter/25 p-3">Ca mới:25.000đ/giờ trước22h,35.000đ/giờ từ22h đến hết ca,nghỉ0. Có thể chỉnh chia mức thủ công sau khi nhập.</p>}
 
           {preview.drafts.length === 0 ? (
@@ -329,6 +333,7 @@ export default function GoogleCalendarImportModal({ onClose }: { onClose: () => 
                             {formatClockTime(draft.start)}–{formatClockTime(draft.end)}
                           </span>
                           <span>{draft.calendar.summary}</span>
+                          <span>{kindLabels[status.existing?.kind ?? draft.kind ?? 'unclassified']}</span>
                         </span>
                         <span className={`mt-1.5 inline-flex rounded-full px-2 py-0.5 text-[11px] font-medium ${
                           status.kind === 'new'

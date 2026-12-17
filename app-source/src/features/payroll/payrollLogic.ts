@@ -1,3 +1,4 @@
+import { isPaidWork } from '@/features/shifts/shiftKind'
 import type { WorkShift } from '@/features/shifts/shiftStorage'
 import { parseShiftsSnapshot } from '@/features/shifts/shiftStorage'
 import { shiftPay, shiftWorkedMinutes } from '@/features/shifts/shiftPay'
@@ -54,7 +55,7 @@ export function previewPayroll(input: PayrollInput) {
   const items: { shift: WorkShift; minutes: number; original: number; corrected: number }[] = []
   for (const shift of shifts.filter(s => s.date.startsWith(month))) {
     const end = Date.parse(`${shift.date}T${shift.start}:00+07:00`) + shiftDurationMinutes(shift.start, shift.end) * 60000
-    const reason = receiptForShift(wallet, shift.id) ? 'Đã nhận lương trước đây' : claimed.has(shift.id) ? 'Đã thuộc kỳ chốt' : end > now.getTime() ? 'Ca chưa kết thúc' : null
+    const reason = !isPaidWork(shift) ? 'Không phải lịch Công việc' : receiptForShift(wallet, shift.id) ? 'Đã nhận lương trước đây' : claimed.has(shift.id) ? 'Đã thuộc kỳ chốt' : end > now.getTime() ? 'Ca chưa kết thúc' : null
     if (reason) { excluded.push({ shift, reason }); continue }
     items.push({ shift, minutes: shiftWorkedMinutes(shift), original: money(shiftPay(shift), true), corrected: effectivePay(shift, corrections) })
   }

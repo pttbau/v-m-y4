@@ -1,3 +1,5 @@
+import type { ScheduleKind } from './shiftKind'
+import { financeScopeEpoch } from '@/lib/financeStorage'
 import { financeStorage } from '@/lib/financeStorage'
 import { useCallback, useEffect, useState } from 'react'
 import {
@@ -24,6 +26,7 @@ import {
 export type { WorkShift } from './shiftStorage'
 
 export interface ShiftInput {
+  kind?: ScheduleKind | undefined
   date: string
   start: string
   end: string
@@ -125,6 +128,9 @@ export function useShifts() {
           )
           const next: WorkShift = {
             id: nextId,
+            kind: id !== null && input.source
+              ? stored.data.find(s => s.id === id)?.kind ?? input.kind
+              : input.kind ?? (id === null ? undefined : stored.data.find(s => s.id === id)?.kind),
             date: input.date,
             start: input.start,
             end: input.end,
@@ -255,5 +261,19 @@ export function useShifts() {
     }
   }, [])
 
-  return { shifts, error, addShift, updateShift, deleteShift, upsertGoogleShift }
+  const classifyCalendar = useCallback(async (calendarId: string, kind: ScheduleKind): Promise<string | null> => {
+    const epoch = financeScopeEpoch()
+    try { return await withDataWriteLock(() => {
+      if (epoch !== financeScopeEpoch()) return 'Tài khoản đã thay đổi; vui lòng thử lại.'
+      const stored = readShifts()
+      if (stored.error) return stored.error
+      const before = rawSnapshot(financeStorage, [SHIFT_STORAGE_KEY])
+      const next = parseShiftsSnapshot(stored.data.map(s => s.source?.calendarId === calendarId ? { ...s, kind } : s), { mode: 'backup' })
+      if (!hasWebLocks() && !rawSnapshotMatches(financeStorage, [SHIFT_STORAGE_KEY], before)) return STORAGE_CONFLICT_ERROR
+      const issue = writeShifts(next)
+      if (issue) return issue
+      setShifts(next); window.dispatchEvent(new Event(SHIFT_CHANGED_EVENT)); return null
+    }) } catch (issue) { return issue instanceof Error ? issue.message : 'Không thể phân loại lịch.' }
+  }, [])
+  return { classifyCalendar, shifts, error, addShift, updateShift, deleteShift, upsertGoogleShift }
 }

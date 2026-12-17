@@ -1,4 +1,5 @@
 /** Tiền công dự kiến của một ca, hỗ trợ một hoặc nhiều mức lương. */
+import { isPaidWork, type KindAware } from './shiftKind'
 import { shiftDurationMinutes, timeOffsetFromShiftStart } from './shiftTime'
 
 export interface PayRateSegment {
@@ -8,7 +9,7 @@ export interface PayRateSegment {
   breakMinutes: number
 }
 
-interface PayShift {
+interface PayShift extends KindAware {
   start: string
   end: string
   breakMinutes: number
@@ -16,7 +17,8 @@ interface PayShift {
   segments?: PayRateSegment[] | undefined
 }
 
-export function shiftWorkedMinutes(s: Pick<PayShift, 'start' | 'end' | 'breakMinutes'>): number {
+export function shiftWorkedMinutes(s: Pick<PayShift, 'start' | 'end' | 'breakMinutes'> & KindAware): number {
+  if (!isPaidWork(s)) return 0
   return Math.max(0, shiftDurationMinutes(s.start, s.end) - Math.max(0, s.breakMinutes || 0))
 }
 
@@ -30,6 +32,7 @@ export function segmentPay(segment: PayRateSegment): number {
 
 /** Làm tròn tới đồng gần nhất (VD 7,5 giờ × 25.000đ = 187.500đ). */
 export function shiftPay(s: PayShift): number {
+  if (!isPaidWork(s)) return 0
   if (s.segments?.length) {
     return s.segments.reduce((total, segment) => total + segmentPay(segment), 0)
   }

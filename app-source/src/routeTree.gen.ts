@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as BaoCaoRouteImport } from './routes/bao-cao'
 import { Route as CaiDatRouteImport } from './routes/cai-dat'
 import { Route as ChiTieuRouteImport } from './routes/chi-tieu'
+import { Route as DoiSoatLuongRouteImport } from './routes/doi-soat-luong'
 import { Route as LichLamRouteImport } from './routes/lich-lam'
 import { Route as ThuNhapRouteImport } from './routes/thu-nhap'
 import { Route as CaiDatSaoLuuRouteImport } from './routes/cai-dat_.sao-luu'
@@ -37,6 +38,11 @@ const CaiDatRoute = CaiDatRouteImport.update({
 const ChiTieuRoute = ChiTieuRouteImport.update({
   id: '/chi-tieu',
   path: '/chi-tieu',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DoiSoatLuongRoute = DoiSoatLuongRouteImport.update({
+  id: '/doi-soat-luong',
+  path: '/doi-soat-luong',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LichLamRoute = LichLamRouteImport.update({
@@ -70,6 +76,7 @@ export interface FileRoutesByFullPath {
   '/bao-cao': typeof BaoCaoRoute
   '/cai-dat': typeof CaiDatRoute
   '/chi-tieu': typeof ChiTieuRoute
+  '/doi-soat-luong': typeof DoiSoatLuongRoute
   '/lich-lam': typeof LichLamRoute
   '/thu-nhap': typeof ThuNhapRoute
   '/cai-dat/sao-luu': typeof CaiDatSaoLuuRoute
@@ -81,6 +88,7 @@ export interface FileRoutesByTo {
   '/bao-cao': typeof BaoCaoRoute
   '/cai-dat': typeof CaiDatRoute
   '/chi-tieu': typeof ChiTieuRoute
+  '/doi-soat-luong': typeof DoiSoatLuongRoute
   '/lich-lam': typeof LichLamRoute
   '/thu-nhap': typeof ThuNhapRoute
   '/cai-dat/sao-luu': typeof CaiDatSaoLuuRoute
@@ -93,6 +101,7 @@ export interface FileRoutesById {
   '/bao-cao': typeof BaoCaoRoute
   '/cai-dat': typeof CaiDatRoute
   '/chi-tieu': typeof ChiTieuRoute
+  '/doi-soat-luong': typeof DoiSoatLuongRoute
   '/lich-lam': typeof LichLamRoute
   '/thu-nhap': typeof ThuNhapRoute
   '/cai-dat_/sao-luu': typeof CaiDatSaoLuuRoute
@@ -106,6 +115,7 @@ export interface FileRouteTypes {
     | '/bao-cao'
     | '/cai-dat'
     | '/chi-tieu'
+    | '/doi-soat-luong'
     | '/lich-lam'
     | '/thu-nhap'
     | '/cai-dat/sao-luu'
@@ -117,6 +127,7 @@ export interface FileRouteTypes {
     | '/bao-cao'
     | '/cai-dat'
     | '/chi-tieu'
+    | '/doi-soat-luong'
     | '/lich-lam'
     | '/thu-nhap'
     | '/cai-dat/sao-luu'
@@ -128,6 +139,7 @@ export interface FileRouteTypes {
     | '/bao-cao'
     | '/cai-dat'
     | '/chi-tieu'
+    | '/doi-soat-luong'
     | '/lich-lam'
     | '/thu-nhap'
     | '/cai-dat_/sao-luu'
@@ -140,6 +152,7 @@ export interface RootRouteChildren {
   BaoCaoRoute: typeof BaoCaoRoute
   CaiDatRoute: typeof CaiDatRoute
   ChiTieuRoute: typeof ChiTieuRoute
+  DoiSoatLuongRoute: typeof DoiSoatLuongRoute
   LichLamRoute: typeof LichLamRoute
   ThuNhapRoute: typeof ThuNhapRoute
   CaiDatSaoLuuRoute: typeof CaiDatSaoLuuRoute
@@ -175,6 +188,13 @@ declare module '@tanstack/react-router' {
       path: '/chi-tieu'
       fullPath: '/chi-tieu'
       preLoaderRoute: typeof ChiTieuRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/doi-soat-luong': {
+      id: '/doi-soat-luong'
+      path: '/doi-soat-luong'
+      fullPath: '/doi-soat-luong'
+      preLoaderRoute: typeof DoiSoatLuongRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/lich-lam': {
@@ -220,6 +240,7 @@ const rootRouteChildren: RootRouteChildren = {
   BaoCaoRoute: BaoCaoRoute,
   CaiDatRoute: CaiDatRoute,
   ChiTieuRoute: ChiTieuRoute,
+  DoiSoatLuongRoute: DoiSoatLuongRoute,
   LichLamRoute: LichLamRoute,
   ThuNhapRoute: ThuNhapRoute,
   CaiDatSaoLuuRoute: CaiDatSaoLuuRoute,

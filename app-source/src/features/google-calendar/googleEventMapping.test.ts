@@ -55,6 +55,13 @@ describe('Google Calendar event mapping', () => {
     expect(mapped).not.toHaveProperty('hourlyRate')
   })
 
+  it('carries only explicit calendar classifications, never inferring from its name', () => {
+    expect(mapGoogleEvent(calendar, event())).not.toHaveProperty('kind')
+    expect(mapGoogleEvent({ ...calendar, kind: 'study' }, event())).toMatchObject({ kind: 'study' })
+    const preview = buildGoogleEventPreview([{ calendar: { ...calendar, kind: 'personal' }, events: [event()] }], [], '2026-11-01', '2026-11-30')
+    expect(preview.drafts[0]?.kind).toBe('personal')
+  })
+
   it('rejects all-day events because a work shift requires exact times', () => {
     const mapped = mapGoogleEvent(
       calendar,

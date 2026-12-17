@@ -4,6 +4,7 @@
  * - "Đã nhận" = một biến động `income` trong Ví, gắn với ca (shiftId) hoặc khoản thu (incomeId).
  *   Chỉ khi người dùng đánh dấu đã nhận mới cộng tiền vào tài khoản.
  */
+import { isPaidWork } from '@/features/shifts/shiftKind'
 import type { WorkShift } from '@/features/shifts/useShifts'
 import { shiftPay } from '@/features/shifts/shiftPay'
 import type { CashflowMovement, ManualIncome, OpContext, OpResult, WalletData } from '@/features/wallet/types'
@@ -68,6 +69,12 @@ export function buildIncomeItems(shifts: WorkShift[], data: WalletData): IncomeI
   const items: IncomeItem[] = []
   const shiftIds = new Set(shifts.map((s) => s.id))
   for (const s of shifts) {
+    if (!isPaidWork(s)) {
+      const receipt = receiptForShift(data, s.id)
+      if (receipt) items.push({ key: 'legacy:' + s.id, origin: 'shift_deleted', title: shiftIncomeTitle(s), date: receipt.date, source: SHIFT_SOURCE,
+        note: 'Lịch không tính lương; giữ nguyên khoản đã nhận trước khi phân loại.', expected: 0, receipt, shift: null, income: null })
+      continue
+    }
     items.push({
       key: `shift:${s.id}`, origin: 'shift', title: shiftIncomeTitle(s), date: s.date, source: SHIFT_SOURCE,
       note: '', expected: shiftPay(s), receipt: receiptForShift(data, s.id), shift: s, income: null,
@@ -128,6 +135,7 @@ function validateReceive(data: WalletData, input: ReceiveInput): string | null {
 
 /** Đánh dấu đã nhận tiền công của một ca: cộng vào tài khoản đã chọn. Mỗi ca chỉ nhận một lần. */
 export function receiveShiftIncome(data: WalletData, shift: WorkShift, input: ReceiveInput, ctx: OpContext): OpResult {
+  if (!isPaidWork(shift)) return { ok: false, error: 'Chỉ lịch Công việc mới được nhận lương.' }
   if (receiptForShift(data, shift.id)) return { ok: false, error: 'Ca làm này đã được đánh dấu là đã nhận.' }
   const err = validateReceive(data, input)
   if (err) return { ok: false, error: err }
@@ -159,7 +167,7 @@ export function receiveAllUnpaidShiftIncome(
   input: Pick<ReceiveInput, 'accountId' | 'date' | 'note'> & { expectedFingerprint?: string },
   ctx: OpContext,
 ): OpResult {
-  const candidates = shifts.filter((shift) => !receiptForShift(data, shift.id))
+  const candidates = shifts.filter((shift) => isPaidWork(shift) && !receiptForShift(data, shift.id))
   if (input.expectedFingerprint !== undefined && input.expectedFingerprint !== unpaidShiftsFingerprint(candidates)) return { ok: false, error: 'Danh sách ca hoặc tiền lương đã thay đổi. Hãy đóng và mở lại xác nhận để kiểm tra tổng mới.' }
   if (candidates.length === 0) return { ok: false, error: 'Không có ca chưa nhận tiền.' }
 

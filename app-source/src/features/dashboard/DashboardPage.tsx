@@ -8,6 +8,7 @@ import MonthSwitcher, { monthLabel } from '@/components/common/MonthSwitcher'
 import StatCard from '@/components/common/StatCard'
 import ConfirmModal from '@/features/income/ConfirmModal'
 import AddShiftModal from '@/features/shifts/AddShiftModal'
+import { isPaidWork, kindLabels, scheduleKind } from '@/features/shifts/shiftKind'
 import { formatMinutes, shiftPay } from '@/features/shifts/shiftPay'
 import { useShifts, type WorkShift } from '@/features/shifts/useShifts'
 import { formatDate, typeMeta } from '@/features/wallet/accountMeta'
@@ -267,7 +268,7 @@ function ShiftItem({ shift: s, today, muted = false }: { shift: WorkShift; today
           <p className="font-medium">{formatClockTime(s.start)} – {formatClockTime(s.end)}</p>
           <p className="truncate text-xs text-ink-soft">{s.place || 'Chưa ghi nơi làm'}</p>
         </div>
-        <span className="shrink-0 text-sm font-semibold">{formatMoney(shiftPay(s))}</span>
+        <span className="shrink-0 text-sm font-semibold">{isPaidWork(s) ? formatMoney(shiftPay(s)) : kindLabels[scheduleKind(s)]}</span>
       </Link>
     </li>
   )

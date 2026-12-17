@@ -17,9 +17,46 @@ import Modal from '@/features/wallet/Modal'
 import { useGoogleShiftSync } from '@/features/google-calendar/useGoogleShiftSync'
 import { vietnamIsoDate } from '@/lib/vietnamTime'
 
+import { useShifts } from '@/features/shifts/useShifts'
+import { kindLabels, type ScheduleKind } from '@/features/shifts/shiftKind'
+import { useWallet } from '@/features/wallet/useWallet'
+import { receiptForShift } from '@/features/income/incomeLogic'
+import { financeScopeEpoch } from '@/lib/financeStorage'
+
 export default function GoogleCalendarSettings() {
   const google = useGoogleCalendar()
   const shiftSync = useGoogleShiftSync()
+  const { shifts, classifyCalendar, error: shiftsError } = useShifts()
+  const wallet = useWallet()
+  const [classification, setClassification] = useState<{ id: string; name: string; kind: ScheduleKind; epoch: number } | null>(null)
+  const [classifying, setClassifying] = useState(false)
+  const affected = shifts.filter((shift) => shift.source?.calendarId === classification?.id)
+  const receivedCount = affected.filter((shift) => receiptForShift(wallet.data, shift.id)).length
+  const applyClassification = async () => {
+    if (!classification || classifying) return
+    if (classification.epoch !== financeScopeEpoch()) {
+      setClassification(null)
+      setRefreshError('Tài khoản đã thay đổi; vui lòng chọn lại lịch.')
+      return
+    }
+    setClassifying(true)
+    setRefreshError(null)
+    setSuccess(null)
+    try {
+      const issue = await classifyCalendar(classification.id, classification.kind)
+      if (classification.epoch !== financeScopeEpoch()) { setClassification(null); return }
+      if (issue) setRefreshError(issue)
+      else {
+        google.setCalendarKind(classification.id, classification.kind)
+        setSuccess(`Đã áp dụng ${kindLabels[classification.kind]} cho các bản ghi đã nhập từ lịch ${classification.name}. Tiền đã nhận được giữ nguyên.`)
+        setClassification(null)
+      }
+    } catch (issue) {
+      setRefreshError(issue instanceof Error ? issue.message : 'Không thể phân loại lịch.')
+    } finally {
+      setClassifying(false)
+    }
+  }
   const [from, setFrom] = useState(vietnamIsoDate)
   const [to, setTo] = useState(() => {
     const date = new Date(`${vietnamIsoDate()}T00:00:00Z`)
@@ -118,7 +155,8 @@ export default function GoogleCalendarSettings() {
           <div className="flex items-start justify-between gap-3">
             <div>
               <p className="text-sm font-medium">Lịch dùng để nhập ca</p>
-              <p className="mt-0.5 text-xs text-ink-soft">Có thể chọn một hoặc nhiều lịch.</p>
+              <p className="mt-0.5 text-xs text-ink-soft">Có thể chọn một hoặc nhiều lịch. Chỉ loại Công việc được tính lương; Lịch học, Cá nhân và Chưa phân loại không được tính lương.</p>
+              <p className="mt-1 text-xs text-ink-soft">Lựa chọn chỉ giữ trong phiên này; lần sau chỉ khôi phục khi tất cả bản ghi của lịch có cùng loại đã lưu. Đổi loại không tự sửa bản ghi cũ.</p>
             </div>
             <span className="text-xs text-ink-soft">{google.selectedCalendarIds.length} lịch đã chọn</span>
           </div>
@@ -148,6 +186,17 @@ export default function GoogleCalendarSettings() {
                       <span className="min-w-0 flex-1 truncate text-sm font-medium">{calendar.summary}</span>
                       {calendar.primary && <span className="text-[11px] text-ink-soft">Chính</span>}
                     </label>
+                    <div className="mt-2 space-y-2 px-1">
+                      <label className="block text-xs text-ink-soft">
+                        Loại lịch cho sự kiện nhập mới
+                        <select aria-label={`Loại lịch ${calendar.summary}`} className={`${inputClass} mt-1 w-full`} value={google.calendarKinds[calendar.id] ?? 'unclassified'} disabled={shiftSync.running || classifying} onChange={(event) => google.setCalendarKind(calendar.id, event.target.value as ScheduleKind)}>
+                          {(Object.keys(kindLabels) as ScheduleKind[]).map((kind) => <option key={kind} value={kind}>{kindLabels[kind]}</option>)}
+                        </select>
+                      </label>
+                      <button type="button" className={`${secondaryBtn} w-full text-xs`} disabled={shiftSync.running || classifying || !!shiftsError || !!wallet.error || !wallet.ready || !shifts.some((shift) => shift.source?.calendarId === calendar.id)} onClick={() => {
+                        setClassification({ id: calendar.id, name: calendar.summary, kind: google.calendarKinds[calendar.id] ?? 'unclassified', epoch: financeScopeEpoch() })
+                      }}>Áp dụng cho bản ghi đã nhập ({shifts.filter((shift) => shift.source?.calendarId === calendar.id).length})</button>
+                    </div>
                   </li>
                 )
               })}
@@ -186,6 +235,17 @@ export default function GoogleCalendarSettings() {
         </div>
       )}
 
+      {classification && classification.epoch === financeScopeEpoch() && (
+        <Modal title="Áp dụng phân loại lịch" icon={CalendarDays} tint="butter" onClose={() => { if (!classifying) setClassification(null) }} onSubmit={(event) => { event.preventDefault(); void applyClassification() }} footer={<>
+          <button type="button" className={secondaryBtn} disabled={classifying} onClick={() => setClassification(null)}>Huỷ</button>
+          <button type="submit" className={primaryBtn} disabled={classifying || shiftSync.running || !!shiftsError || !!wallet.error || affected.length === 0}>{classifying ? 'Đang áp dụng…' : `Áp dụng cho ${affected.length} bản ghi`}</button>
+        </>}>
+          <p>Đổi toàn bộ {affected.length} bản ghi đã nhập từ <b>{classification.name}</b> sang <b>{kindLabels[classification.kind]}</b>, kể cả ngoài khoảng ngày đang chọn.</p>
+          <p className="rounded-xl bg-butter/35 p-3">Chỉ thay đổi phân loại. Giữ nguyên giờ, mức lương, liên kết và toàn bộ tiền đã nhận; không tự hoàn tiền hay tạo giao dịch mới. Hiện có {receivedCount} bản ghi đã nhận tiền.</p>
+          <p className="text-sm text-ink-soft">Chỉ Công việc được tính vào lương dự kiến. Dữ liệu được kiểm tra và lưu cùng lúc để tránh cập nhật một phần.</p>
+          {refreshError && <p role="alert" className="text-blush-dark">{refreshError}</p>}
+        </Modal>
+      )}
       {shiftSync.conflict && (
         <Modal title="Ca Google trùng giờ" icon={CalendarDays} tint="butter" onClose={() => shiftSync.decide('stop')} onSubmit={(event) => { event.preventDefault(); shiftSync.decide('confirm') }} footer={<>
           <button type="button" className={secondaryBtn} onClick={() => shiftSync.decide('stop')}>Dừng đồng bộ</button>

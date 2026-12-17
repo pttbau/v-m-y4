@@ -10,6 +10,7 @@ import { formatDate, primaryBtn, secondaryBtn } from '@/features/wallet/accountM
 import { useWallet } from '@/features/wallet/useWallet'
 import { formatMoney, todayIso } from '@/features/wallet/walletLogic'
 import { formatClockTime, weekdayLabel } from '@/lib/format'
+import { isPaidWork, kindLabels, scheduleKind } from './shiftKind'
 import FreeSlotsPanel from './FreeSlotsPanel'
 import AddShiftModal from './AddShiftModal'
 import GoogleCalendarImportModal from './GoogleCalendarImportModal'
@@ -188,7 +189,7 @@ export default function ShiftCalendarPage({ focusShiftId }: { focusShiftId?: str
                     <button type="button" onClick={() => setDialog({ kind: 'view', shift: s })} className="w-full rounded-2xl bg-sky/40 p-3 text-left text-sm transition hover:bg-sky/60">
                       <div className="flex items-center justify-between gap-2">
                         <p className="font-medium">{time(s.start)} – {time(s.end)}</p>
-                        <p className="font-semibold">{formatMoney(shiftPay(s))}</p>
+                        <p className="font-semibold">{isPaidWork(s) ? formatMoney(shiftPay(s)) : `${kindLabels[scheduleKind(s)]} · Không tính lương`}</p>
                       </div>
                       <p className="mt-0.5 truncate text-xs text-ink-soft">{s.place || 'Chưa ghi nơi làm'} · {formatMinutes(shiftWorkedMinutes(s))}</p>
                       <p className={`mt-1 inline-flex rounded-full px-2 py-0.5 text-[11px] font-medium ${
@@ -200,7 +201,7 @@ export default function ShiftCalendarPage({ focusShiftId }: { focusShiftId?: str
                       </p>
                       <p className={`mt-1 inline-flex items-center gap-1 text-xs ${receipt ? 'text-sage-dark' : 'text-butter-dark'}`}>
                         {receipt ? <CheckCircle2 className="h-3 w-3" /> : <CircleDashed className="h-3 w-3" />}
-                        {receipt ? 'Đã nhận tiền' : 'Chưa nhận tiền'}
+                        {receipt ? 'Đã nhận tiền trước đây' : isPaidWork(s) ? 'Chưa nhận tiền' : 'Không tính lương'}
                       </p>
                     </button>
                   </li>
@@ -285,14 +286,15 @@ function ShiftDetail({ shift, receipt, onClose, onEdit, onDelete }: DetailProps)
           {row('Giờ làm', `${time(shift.start)} – ${time(shift.end)}`)}
           {row('Nghỉ giữa ca', `${shift.breakMinutes} phút`)}
           {row('Giờ tính lương', formatMinutes(shiftWorkedMinutes(shift)))}
-          {row('Mức lương', shift.segments?.length ? `${shift.segments.length} khoảng` : `${formatMoney(shift.hourlyRate)}/giờ`)}
+          {isPaidWork(shift) && row('Mức lương', shift.segments?.length ? `${shift.segments.length} khoảng` : `${formatMoney(shift.hourlyRate)}/giờ`)}
           <div className="flex justify-between gap-3 py-2">
             <dt className="flex items-center gap-1 text-ink-soft"><MapPin className="h-3.5 w-3.5" /> Nơi làm</dt>
             <dd className="text-right font-medium">{shift.place || 'Chưa ghi'}</dd>
           </div>
-          {row('Tiền công dự kiến', formatMoney(shiftPay(shift)))}
+          {row('Loại lịch', kindLabels[scheduleKind(shift)])}
+          {row('Tiền công dự kiến', isPaidWork(shift) ? formatMoney(shiftPay(shift)) : 'Không tính lương')}
         </dl>
-        {shift.segments?.length ? (
+        {isPaidWork(shift) && shift.segments?.length ? (
           <div className="mt-3 rounded-2xl border border-sky-dark/15 bg-sky/20 p-3">
             <p className="mb-2 text-sm font-medium">Chi tiết mức lương</p>
             <ul className="space-y-2">
@@ -314,7 +316,7 @@ function ShiftDetail({ shift, receipt, onClose, onEdit, onDelete }: DetailProps)
         <div className={`mt-3 rounded-xl px-3 py-2 text-sm ${receipt ? 'bg-sage/25 text-sage-dark' : 'bg-butter/50 text-butter-dark'}`}>
           {receipt
             ? `Đã nhận ${formatMoney(receipt.amount)} vào ${receipt.accountName} ngày ${formatDate(receipt.date)}.`
-            : 'Chưa nhận tiền. Khi được trả lương, đánh dấu “Đã nhận” ở trang Thu nhập.'}{' '}
+            : isPaidWork(shift) ? 'Chưa nhận tiền. Khi được trả lương, đánh dấu “Đã nhận” ở trang Thu nhập.' : 'Lịch này không tính lương. Chỉ Công việc mới được nhận lương.'}{' '}
           <Link to="/thu-nhap" className="font-medium underline">Mở Thu nhập</Link>
         </div>
         {receipt && receipt.amount !== shiftPay(shift) ? (

@@ -2,9 +2,15 @@ import type { WorkShift } from '@/features/shifts/shiftStorage'
 import { shiftDurationMinutes } from '@/features/shifts/shiftTime'
 import type { CalendarEventBatch, GoogleCalendar, GoogleCalendarEvent } from './googleCalendarApi'
 
+import type { ScheduleKind } from '@/features/shifts/shiftKind'
+
+export type ClassifiedGoogleCalendar = GoogleCalendar & { kind?: ScheduleKind }
+export type ClassifiedCalendarEventBatch = Omit<CalendarEventBatch, 'calendar'> & { calendar: ClassifiedGoogleCalendar }
+
 export interface GoogleEventDraft {
   key: string
-  calendar: GoogleCalendar
+  kind?: ScheduleKind
+  calendar: ClassifiedGoogleCalendar
   event: GoogleCalendarEvent
   date: string
   start: string
@@ -48,7 +54,7 @@ export function googleEventKey(calendarId: string, eventId: string) {
 }
 
 export function mapGoogleEvent(
-  calendar: GoogleCalendar,
+  calendar: ClassifiedGoogleCalendar,
   event: GoogleCalendarEvent,
 ): GoogleEventDraft | UnsupportedGoogleEvent | null {
   const key = googleEventKey(calendar.id, event.id)
@@ -78,6 +84,7 @@ export function mapGoogleEvent(
   return {
     key,
     calendar,
+    ...(calendar.kind ? { kind: calendar.kind } : {}),
     event,
     date: start.date,
     start: start.time,
@@ -88,7 +95,7 @@ export function mapGoogleEvent(
 }
 
 export function buildGoogleEventPreview(
-  batches: CalendarEventBatch[],
+  batches: ClassifiedCalendarEventBatch[],
   shifts: WorkShift[],
   from: string,
   to: string,

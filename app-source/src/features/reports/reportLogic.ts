@@ -1,3 +1,4 @@
+import { isPaidWork } from '@/features/shifts/shiftKind'
 /**
  * Báo cáo (hàm thuần) — chỉ TỔNG HỢP dữ liệu có sẵn, không lưu gì riêng:
  * - Thu nhập thực nhận = biến động `income` trong Ví, tính theo NGÀY NHẬN (mỗi ca/khoản chỉ có tối đa 1 → không trùng).
@@ -181,7 +182,7 @@ export function buildReport(shifts: WorkShift[], data: WalletData, period: Perio
       ...summarizeIncome(items),
       expectedFromShift: sumExpected((o) => o !== 'manual'),
       expectedOther: sumExpected((o) => o === 'manual'),
-      shiftCount: shifts.filter((s) => inRange(s.date, period)).length,
+      shiftCount: shifts.filter((s) => isPaidWork(s) && inRange(s.date, period)).length,
     },
     flow,
     expenses,

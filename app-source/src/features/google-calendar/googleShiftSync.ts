@@ -13,17 +13,21 @@ export function prepareGoogleShift(draft: GoogleEventDraft, shifts: WorkShift[])
   const matches = shifts.filter((shift) => shift.source?.calendarId === draft.calendar.id && shift.source.eventId === draft.event.id)
   if (matches.length > 1) return { kind: 'manual-review', message: 'Có nhiều ca liên kết cùng sự kiện Google. Hãy kiểm tra thủ công.' }
   const existing = matches[0]
+  // Calendar defaults only classify new/legacy records. Explicit per-record choices
+  // are changed only by the dedicated metadata-only calendar action.
+  const kind = existing?.kind ?? draft.kind ?? 'unclassified'
   if (existing) {
     const incomingTime = Date.parse(draft.event.updated ?? '')
     const storedTime = Date.parse(existing.source?.eventUpdatedAt ?? '')
     if (Number.isFinite(storedTime) && (!Number.isFinite(incomingTime) || incomingTime < storedTime)) {
       return { kind: 'manual-review', message: 'Bản sự kiện tải về cũ hơn dữ liệu đã đồng bộ; không ghi đè.' }
     }
-    if (!googleDraftChanged(draft, existing)) return { kind: 'unchanged', message: 'Dữ liệu không thay đổi.' }
+    if (!googleDraftChanged(draft, existing) && kind === existing.kind) return { kind: 'unchanged', message: 'Dữ liệu không thay đổi.' }
     if (!canUpdateImportedShift(draft, existing)) return { kind: 'manual-review', message: 'Ca có chia mức lương hoặc thời gian nghỉ không phù hợp; hãy sửa thủ công.' }
   }
   if (shiftDurationMinutes(draft.start, draft.end) <= 0) return { kind: 'manual-review', message: 'Ca phải dài hơn 0 và ngắn hơn 24 giờ.' }
   const input: ShiftInput = {
+    kind,
     date: draft.date, start: draft.start, end: draft.end, place: draft.place,
     hourlyRate: existing?.hourlyRate ?? newShiftDefaults(draft.start,draft.end).hourlyRate,
     breakMinutes: existing?.breakMinutes ?? 0,

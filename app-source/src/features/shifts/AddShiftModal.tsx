@@ -1,3 +1,4 @@
+import { kindLabels, scheduleKind, type ScheduleKind } from './shiftKind'
 import FreeSlotsPanel from './FreeSlotsPanel'
 import { newShiftDefaults } from './newShiftDefaults'
 import DateInput from '@/components/common/DateInput'
@@ -51,6 +52,7 @@ export default function AddShiftModal({ open, onClose, onSaved, shift, defaultDa
   const today = vietnamIsoDate()
   const editing = shift !== undefined
   const [automaticPay, setAutomaticPay] = useState(!editing)
+  const [kind, setKind] = useState<ScheduleKind>(shift ? scheduleKind(shift) : 'work')
   const [date, setDate] = useState(shift?.date ?? defaultDate ?? today)
   const [start, setStart] = useState(shift ? shift.start.slice(0, 5) : '08:00')
   const [end, setEnd] = useState(shift ? shift.end.slice(0, 5) : '17:00')
@@ -183,17 +185,18 @@ export default function AddShiftModal({ open, onClose, onSaved, shift, defaultDa
         }))
       : undefined
     const normalizedBreak = automaticPay ? 0 : splitPay ? segmentBreakTotal : Math.max(0, Math.round(breakMinutes) || 0)
-    if (normalizedBreak >= duration) return setError('Thời gian nghỉ phải ngắn hơn thời gian ca làm.')
-    if (parsedSegments) {
+    if (kind === 'work' && normalizedBreak >= duration) return setError('Thời gian nghỉ phải ngắn hơn thời gian ca làm.')
+    if (kind === 'work' && parsedSegments) {
       const segmentIssue = validatePaySegments({ start, end, breakMinutes: normalizedBreak }, parsedSegments)
       if (segmentIssue) return setError(segmentIssue)
     }
 
     const rate = automaticPay ? newShiftDefaults(start,end).hourlyRate : parsedSegments?.[0]?.hourlyRate ?? moneyValue(hourlyRate)
-    if (!rate || rate <= 0) return setError('Vui lòng nhập lương theo giờ (số dương).')
+    if (kind === 'work' && (!rate || rate <= 0)) return setError('Vui lòng nhập lương theo giờ (số dương).')
 
     const defaultPay = automaticPay && !editing ? newShiftDefaults(start, end) : null
     const input: ShiftInput = {
+      kind,
       date,
       start,
       end,
@@ -202,6 +205,7 @@ export default function AddShiftModal({ open, onClose, onSaved, shift, defaultDa
       hourlyRate: rate,
       segments: parsedSegments,
       ...(defaultPay ?? {}),
+      ...(kind !== 'work' ? { hourlyRate: shift?.hourlyRate ?? 1, breakMinutes: shift?.breakMinutes ?? 0, segments: shift?.segments } : {}),
     }
     const saveError = await save(input)
     if (saveError) setError(saveError)
@@ -269,6 +273,8 @@ export default function AddShiftModal({ open, onClose, onSaved, shift, defaultDa
         </div>
 
         <div className="space-y-3 text-sm">
+          <label className="block">Loại lịch<select aria-label="Loại lịch" className={inputClass} value={kind} onChange={e => setKind(e.target.value as ScheduleKind)}>{Object.entries(kindLabels).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label>
+          {kind !== 'work' && <p className="rounded-xl bg-sage/20 p-3">Không tính lương. Lịch này vẫn chiếm thời gian bận.</p>}
           <label className="block" htmlFor="date-shifts-AddShiftModal-1">
             <span className="mb-1 block font-medium">Ngày làm</span>
             <DateInput id="date-shifts-AddShiftModal-1" value={date} onChange={(value) => setDate(value)} className={inputClass} required />
@@ -287,7 +293,7 @@ export default function AddShiftModal({ open, onClose, onSaved, shift, defaultDa
 
           <FreeSlotsPanel date={date} shifts={scheduledShifts ?? []} draft={{ id: '__draft__', date, start, end }} excludeId={shift?.id} error={scheduleError} />
 
-          {!editing && <div className="rounded-2xl border border-sage-dark/20 bg-sage/15 p-3">
+          {kind === 'work' && !editing && <div className="rounded-2xl border border-sage-dark/20 bg-sage/15 p-3">
             <label className="flex items-center gap-2 font-medium"><input type="checkbox" checked={automaticPay} onChange={(event) => {
               const enabled=event.target.checked
               if (!enabled && shiftDurationMinutes(start,end)>0) {
@@ -301,7 +307,7 @@ export default function AddShiftModal({ open, onClose, onSaved, shift, defaultDa
             <p className="mt-1 text-xs">Trước22h:25.000đ/giờ; từ22h đến hết ca:35.000đ/giờ. Nghỉ mặc định0. Bỏ chọn để tự chỉnh lương và chia khoảng.</p>
             {automaticPay && shiftDurationMinutes(start,end)>0 && <p role="status" className="mt-2 font-medium">Dự kiến {formatMoney(shiftPay({start,end,...newShiftDefaults(start,end)}))}</p>}
           </div>}
-          <fieldset disabled={automaticPay} className={automaticPay ? 'space-y-3 opacity-50' : 'space-y-3'}>
+          <fieldset hidden={kind !== 'work'} disabled={kind !== 'work' || automaticPay} className={automaticPay ? 'space-y-3 opacity-50' : 'space-y-3'}>
           <div className="flex items-center justify-between gap-3 rounded-2xl border border-ink/5 bg-white/60 p-3">
             <div>
               <p className="font-medium">Chia mức lương trong ca</p>

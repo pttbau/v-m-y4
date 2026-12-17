@@ -14,9 +14,13 @@ import {
   listGoogleEvents,
   requestGoogleAccessToken,
   revokeGoogleAccessToken,
-  type CalendarEventBatch,
   type GoogleCalendar,
 } from './googleCalendarApi'
+
+import { useShifts } from '@/features/shifts/useShifts'
+import type { ScheduleKind } from '@/features/shifts/shiftKind'
+import { financeScopeEpoch } from '@/lib/financeStorage'
+import type { ClassifiedCalendarEventBatch } from './googleEventMapping'
 
 type ConnectionStatus = 'disconnected' | 'connecting' | 'connected'
 
@@ -33,12 +37,51 @@ interface GoogleCalendarContextValue {
   disconnect: () => Promise<void>
   refreshCalendars: () => Promise<CalendarRefreshResult>
   setSelectedCalendarIds: (ids: string[]) => void
-  fetchEvents: (from: string, to: string) => Promise<CalendarEventBatch[]>
+  calendarKinds: Record<string, ScheduleKind>
+  setCalendarKind: (calendarId: string, kind: ScheduleKind) => void
+  fetchEvents: (from: string, to: string) => Promise<ClassifiedCalendarEventBatch[]>
 }
 
 const GoogleCalendarContext = createContext<GoogleCalendarContextValue | null>(null)
 
 export function GoogleCalendarProvider({ children }: { children: ReactNode }) {
+  const { shifts } = useShifts()
+  const [, setScope] = useState(financeScopeEpoch)
+  const [kindChoices, setKindChoices] = useState<{ epoch: number; kinds: Record<string, ScheduleKind> }>(() => ({ epoch: financeScopeEpoch(), kinds: {} }))
+  const inferenceScope = useRef({ epoch: financeScopeEpoch(), staleShifts: null as typeof shifts | null })
+  const previousShifts = useRef(shifts)
+  const epoch = financeScopeEpoch()
+  if (inferenceScope.current.epoch !== epoch) {
+    inferenceScope.current = { epoch, staleShifts: previousShifts.current }
+  }
+  previousShifts.current = shifts
+  useEffect(() => {
+    const timer = window.setInterval(() => setScope(financeScopeEpoch()), 250)
+    return () => window.clearInterval(timer)
+  }, [])
+  const calendarKinds = useMemo(() => {
+    const kinds: Record<string, ScheduleKind> = Object.create(null)
+    if (inferenceScope.current.staleShifts !== shifts) {
+      const groups = new Map<string, typeof shifts>()
+      for (const shift of shifts) {
+        if (!shift.source) continue
+        const id = shift.source.calendarId
+        groups.set(id, [...(groups.get(id) ?? []), shift])
+      }
+      for (const [id, records] of groups) {
+        const kind = records[0]?.kind
+        if (kind && records.every((record) => record.kind === kind)) kinds[id] = kind
+      }
+    }
+    if (kindChoices.epoch === epoch) Object.assign(kinds, kindChoices.kinds)
+    return kinds
+  }, [shifts, kindChoices, epoch])
+  const setCalendarKind = useCallback((calendarId: string, kind: ScheduleKind) => {
+    const currentEpoch = financeScopeEpoch()
+    setKindChoices((current) => ({ epoch: currentEpoch, kinds: {
+      ...(current.epoch === currentEpoch ? current.kinds : {}), [calendarId]: kind,
+    } }))
+  }, [])
   const tokenRef = useRef<string | null>(null)
   const expiryTimer = useRef<number | null>(null)
   const [status, setStatus] = useState<ConnectionStatus>('disconnected')
@@ -138,18 +181,24 @@ export function GoogleCalendarProvider({ children }: { children: ReactNode }) {
   }, [calendars, handleApiError, loadCalendars])
 
   const fetchEvents = useCallback(async (from: string, to: string) => {
+    if (epoch !== financeScopeEpoch()) throw new Error('Tài khoản đã thay đổi; vui lòng tải lại sự kiện.')
     const token = tokenRef.current
     if (!token) throw new Error('Vui lòng kết nối Google Calendar trước.')
     const selected = calendars.filter((calendar) => selectedCalendarIds.includes(calendar.id))
     if (selected.length === 0) throw new Error('Vui lòng chọn ít nhất một lịch Google.')
     setError(null)
     try {
-      return await listGoogleEvents(token, selected, from, to)
+      const requestEpoch = financeScopeEpoch()
+      const batches = await listGoogleEvents(token, selected, from, to)
+      if (requestEpoch !== financeScopeEpoch()) throw new Error('Tài khoản đã thay đổi; vui lòng tải lại sự kiện.')
+      return batches.map((batch) => ({ ...batch, calendar: {
+        ...batch.calendar, kind: calendarKinds[batch.calendar.id] ?? 'unclassified' as const,
+      } }))
     } catch (issue) {
       handleApiError(issue)
       throw issue
     }
-  }, [calendars, handleApiError, selectedCalendarIds])
+  }, [calendarKinds, calendars, epoch, handleApiError, selectedCalendarIds])
 
   const setSelectedCalendarIds = useCallback((ids: string[]) => {
     setSelectedCalendarIdsState([...new Set(ids)])
@@ -165,7 +214,11 @@ export function GoogleCalendarProvider({ children }: { children: ReactNode }) {
     refreshCalendars,
     setSelectedCalendarIds,
     fetchEvents,
+    calendarKinds,
+    setCalendarKind,
   }), [
+    calendarKinds,
+    setCalendarKind,
     calendars,
     connect,
     disconnect,

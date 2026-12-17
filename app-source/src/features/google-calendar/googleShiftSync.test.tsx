@@ -22,6 +22,35 @@ describe('atomic Google shift upsert', () => {
     await act(async () => { await result.current.addShift({ ...existing }) })
     expect(readShifts().data).toHaveLength(1)
   })
+  it('preserves latest classification when stale manual import submits old kind', async () => {
+    const { result } = renderHook(() => useShifts())
+    await act(async () => { await result.current.upsertGoogleShift({ ...draft(), kind: 'work' }) })
+    const stale = readShifts().data[0]!
+    await act(async () => { await result.current.classifyCalendar('cal', 'study') })
+    await act(async () => { await result.current.updateShift(stale.id, { ...stale, place: 'Updated Google title' }) })
+    expect(readShifts().data[0]?.kind).toBe('study')
+  })
+  it('defaults new events to unclassified and retains explicit classifications on sync', async () => {
+    const { result } = renderHook(() => useShifts())
+    await act(async () => { await result.current.upsertGoogleShift(draft()) })
+    expect(readShifts().data[0]?.kind).toBe('unclassified')
+    await act(async () => { await result.current.classifyCalendar('cal', 'personal') })
+    await act(async () => { await result.current.upsertGoogleShift({ ...draft('Changed'), kind: 'work' }) })
+    expect(readShifts().data[0]).toMatchObject({ kind: 'personal', place: 'Changed' })
+  })
+  it('classifies a legacy record even when its Google fingerprint is unchanged', async () => {
+    const { result } = renderHook(() => useShifts())
+    await act(async () => { await result.current.upsertGoogleShift(draft()) })
+    const { kind: _kind, ...legacy } = readShifts().data[0]!
+    localStorage.setItem(SHIFT_STORAGE_KEY, JSON.stringify([legacy]))
+    await act(async () => { await result.current.upsertGoogleShift({ ...draft(), kind: 'study' }) })
+    expect(readShifts().data[0]?.kind).toBe('study')
+  })
+  it('uses an explicit calendar kind for new events', async () => {
+    const { result } = renderHook(() => useShifts())
+    await act(async () => { await result.current.upsertGoogleShift({ ...draft(), kind: 'study' }) })
+    expect(readShifts().data[0]?.kind).toBe('study')
+  })
   it('preserves latest local pay and break, rejects old snapshots and unsafe updates', async () => {
     const { result } = renderHook(() => useShifts())
     await act(async () => { await result.current.upsertGoogleShift(draft()) })

@@ -4,6 +4,7 @@
  * - Đã nhận: biến động `income` trong Ví (mỗi ca/khoản chỉ nhận một lần → không cộng trùng).
  * - Số dư: tính từ biến động của các tài khoản đang dùng.
  */
+import { isPaidWork } from '@/features/shifts/shiftKind'
 import { shiftMonth } from '@/components/common/MonthSwitcher'
 import { buildIncomeItems, inMonth, summarizeIncome, type IncomeSummary } from '@/features/income/incomeLogic'
 import { shiftPay, shiftWorkedMinutes } from '@/features/shifts/shiftPay'
@@ -23,7 +24,7 @@ export interface MonthOverview {
 }
 
 export function monthOverview(shifts: WorkShift[], data: WalletData, month: string): MonthOverview {
-  const monthShifts = shifts.filter((s) => s.date.startsWith(month))
+  const monthShifts = shifts.filter((s) => isPaidWork(s) && s.date.startsWith(month))
   const items = buildIncomeItems(shifts, data).filter((i) => inMonth(i, month))
   return {
     shiftCount: monthShifts.length,

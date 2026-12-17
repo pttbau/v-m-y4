@@ -133,3 +133,11 @@ it('automatically splits a NEW overnight shift and retains manual split controls
  const saved=JSON.parse(localStorage.getItem(SHIFT_STORAGE_KEY)!)[0]
  expect(saved.segments).toEqual([{start:'19:00',end:'22:00',hourlyRate:25000,breakMinutes:0},{start:'22:00',end:'02:00',hourlyRate:35000,breakMinutes:0}])
 })
+
+it('saves study as non-salary without altering original schedule', async () => {
+  render(<AddShiftModal open onClose={() => {}} onSaved={() => {}} defaultDate="2026-11-25" />)
+  fireEvent.change(screen.getByLabelText('Loại lịch'), { target: { value: 'study' } })
+  expect(screen.getByText(/Không tính lương. Lịch này/)).toBeInTheDocument()
+  fireEvent.click(screen.getByRole('button', { name: /Lưu ca làm/ }))
+  await waitFor(() => expect(JSON.parse(localStorage.getItem(SHIFT_STORAGE_KEY)!).some((s: WorkShift) => s.kind === 'study')).toBe(true))
+})
