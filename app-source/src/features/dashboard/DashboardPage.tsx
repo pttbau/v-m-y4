@@ -1,24 +1,23 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Link } from '@tanstack/react-router'
 import {
-  ArrowLeftRight, ArrowRight, CalendarDays, CalendarPlus, Clock, Landmark, MinusCircle, PlusCircle, Trash2, TrendingDown, TrendingUp, Wallet,
+  ArrowLeftRight, ArrowRight, Landmark, MinusCircle, PlusCircle, Trash2, TrendingDown, TrendingUp, Wallet,
 } from 'lucide-react'
 import Card, { CardHeader } from '@/components/common/Card'
 import MonthSwitcher, { monthLabel } from '@/components/common/MonthSwitcher'
 import StatCard from '@/components/common/StatCard'
 import ConfirmModal from '@/features/income/ConfirmModal'
 import AddShiftModal from '@/features/shifts/AddShiftModal'
-import { isPaidWork, kindLabels, scheduleKind, scheduleStyle } from '@/features/shifts/shiftKind'
-import { formatMinutes, shiftPay } from '@/features/shifts/shiftPay'
-import { useShifts, type WorkShift } from '@/features/shifts/useShifts'
+import { formatMinutes } from '@/features/shifts/shiftPay'
+import { useShifts } from '@/features/shifts/useShifts'
 import { formatDate, typeMeta } from '@/features/wallet/accountMeta'
 import { TINTS } from '@/lib/tints'
 import { useWallet } from '@/features/wallet/useWallet'
 import { deleteExpense, formatMoney, todayIso } from '@/features/wallet/walletLogic'
-import { formatClockTime, formatDayMonth, weekdayLabel } from '@/lib/format'
 import IncomeExpenseChart from './IncomeExpenseChart'
+import DashboardCalendar from './DashboardCalendar'
 import QuickActions from './QuickActions'
-import { monthOverview, monthlyFlow, recentActivity, shiftTimeline, type Activity } from './dashboardLogic'
+import { monthOverview, monthlyFlow, recentActivity, type Activity } from './dashboardLogic'
 
 const linkCls = 'inline-flex shrink-0 items-center whitespace-nowrap gap-1 rounded-lg px-2 py-1 text-xs font-medium text-sage-dark transition hover:bg-sage/20'
 
@@ -41,7 +40,6 @@ export default function DashboardPage() {
   const m = month ?? '0000-00'
   const overview = useMemo(() => monthOverview(shifts, wallet.data, m), [shifts, wallet.data, m])
   const flow = useMemo(() => monthlyFlow(wallet.data, m), [wallet.data, m])
-  const timeline = useMemo(() => shiftTimeline(shifts, today ?? '9999-99-99'), [shifts, today])
   const activity = useMemo(() => recentActivity(wallet.data, 6), [wallet.data])
   const { summary, activeAccounts, balances } = wallet
   const isCurrent = today !== null && month === today.slice(0, 7)
@@ -66,8 +64,6 @@ export default function DashboardPage() {
         )}
       </div>
 
-      <QuickActions />
-
       {shiftsError && <p className="rounded-xl bg-blush/40 px-3 py-2 text-sm text-blush-dark">Không lưu được dữ liệu ca làm: {shiftsError}</p>}
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -90,6 +86,10 @@ export default function DashboardPage() {
           />
         </StatLink>
       </div>
+
+      {today && <DashboardCalendar month={m} today={today} shifts={shifts} onAddShift={() => setAddShift(true)} />}
+
+      <QuickActions />
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <Card className="lg:col-span-2">
@@ -152,30 +152,7 @@ export default function DashboardPage() {
         </Card>
 
         <Card>
-          <CardHeader title="Lịch làm" action={<Link to="/lich-lam" className={linkCls}>Mở lịch <ArrowRight className="h-3.5 w-3.5" /></Link>} />
-          {ready && !timeline.last && timeline.upcoming.length === 0 ? (
-            <EmptyState icon={CalendarDays} tint="bg-sky text-sky-dark" title="Chưa có ca làm nào">
-              <button type="button" onClick={() => setAddShift(true)} className={`${linkCls} mt-1`}><CalendarPlus className="h-3.5 w-3.5" /> Thêm ca đầu tiên</button>
-            </EmptyState>
-          ) : (
-            <div className="space-y-3">
-              <p className="text-xs font-medium uppercase tracking-wide text-ink-soft">Sắp tới</p>
-              {timeline.upcoming.length === 0 ? (
-                <p className="rounded-2xl bg-sky/20 p-3 text-sm text-ink-soft">Chưa có ca nào từ hôm nay trở đi.</p>
-              ) : (
-                <ul className="space-y-2">
-                  {timeline.upcoming.map((s) => <ShiftItem key={s.id} shift={s} today={today} />)}
-                </ul>
-              )}
-              {timeline.last && (
-                <>
-                  <p className="pt-1 text-xs font-medium uppercase tracking-wide text-ink-soft">Ca gần nhất</p>
-                  <ul><ShiftItem shift={timeline.last} today={today} muted /></ul>
-                </>
-              )}
-            </div>
-          )}
-        </Card>
+          
 
         <Card className="lg:col-span-3">
           <CardHeader title="Tài khoản" action={<Link to="/tai-khoan" className={linkCls}>Quản lý <ArrowRight className="h-3.5 w-3.5" /></Link>} />
