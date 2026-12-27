@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Link } from '@tanstack/react-router'
 import {
-  ArrowLeftRight, ArrowRight, Landmark, MinusCircle, PlusCircle, Trash2, TrendingDown, TrendingUp, Wallet,
+  ArrowLeftRight, ArrowRight, Clock, Landmark, MinusCircle, PlusCircle, Trash2, TrendingDown, TrendingUp, Wallet,
 } from 'lucide-react'
 import Card, { CardHeader } from '@/components/common/Card'
 import MonthSwitcher, { monthLabel } from '@/components/common/MonthSwitcher'
@@ -228,22 +228,3 @@ function ActivityIcon({ kind }: { kind: Activity['kind'] }) {
   return <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl ${map.cls}`}><map.Icon className="h-4 w-4" /></span>
 }
 
-function ShiftItem({ shift: s, today, muted = false }: { shift: WorkShift; today: string | null; muted?: boolean }) {
-  return (
-    <li>
-      <Link
-        to="/lich-lam" search={{ shift: s.id }} style={scheduleStyle(s)}
-        className={`flex items-center gap-3 rounded-2xl p-3 transition ${muted ? 'bg-cream/80 hover:bg-sky/30' : 'bg-sky/40 hover:bg-sky/60'}`}
-      >
-        <div className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-white/80 text-center text-xs leading-tight">
-          <span><b className="block text-sm">{s.date === today ? 'Nay' : weekdayLabel(s.date)}</b>{formatDayMonth(s.date)}</span>
-        </div>
-        <div className="min-w-0 flex-1 text-sm">
-          <p className="font-medium">{kindLabels[scheduleKind(s)]} · {formatClockTime(s.start)} – {formatClockTime(s.end)}</p>
-          <p className="truncate text-xs text-ink-soft">{s.place || 'Chưa ghi nơi làm'}</p>
-        </div>
-        <span className="shrink-0 text-sm font-semibold">{isPaidWork(s) ? formatMoney(shiftPay(s)) : kindLabels[scheduleKind(s)]}</span>
-      </Link>
-    </li>
-  )
-}
