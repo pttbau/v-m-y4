@@ -49,7 +49,7 @@ export default function DashboardPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold">Xin chào 👋</h1>
+          <h1 className="flex items-center gap-2 text-2xl font-semibold">Xin chào 👋 <span aria-hidden="true" className="text-xl">🐈</span></h1>
           <p className="mt-1 text-sm text-ink-soft">Tiền, thu nhập và lịch làm của bạn trong một màn hình.</p>
         </div>
         {month && (
@@ -66,7 +66,7 @@ export default function DashboardPage() {
 
       {shiftsError && <p className="rounded-xl bg-blush/40 px-3 py-2 text-sm text-blush-dark">Không lưu được dữ liệu ca làm: {shiftsError}</p>}
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="dashboard-stat-grid grid grid-cols-2 gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-4">
         <StatLink to="/tai-khoan" label="Mở Ví & tài khoản">
           <StatCard label="Tổng số dư hiện tại" value={formatMoney(summary.total)} hint={`${summary.count} tài khoản đang dùng`} icon={Wallet} tint="lavender" />
         </StatLink>
