@@ -151,9 +151,6 @@ export default function DashboardPage() {
           )}
         </Card>
 
-        <Card>
-          
-
         <Card className="lg:col-span-3">
           <CardHeader title="Tài khoản" action={<Link to="/tai-khoan" className={linkCls}>Quản lý <ArrowRight className="h-3.5 w-3.5" /></Link>} />
           {ready && activeAccounts.length === 0 ? (
