@@ -96,7 +96,7 @@ export default function DashboardCalendar({ month, today, shifts, onAddShift }: 
               <span className="block text-sm tabular-nums">{Number(day.slice(-2))}</span>
               {hasMarkers && <span className="mt-1 flex min-h-2 items-center justify-center gap-1">
                 {filter !== 'free' && dayShifts.slice(0, 3).map(s => <i key={s.id} className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: scheduleStyle(s).borderLeft.split(' ').at(-1) }} />)}
-                {filter !== 'shifts' && free.length > 0 && <i className="h-1.5 w-1.5 rounded-full bg-ink-soft/45" title="Có thời gian rảnh" />}
+                
               </span>}
             </button>
           )
