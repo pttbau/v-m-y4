@@ -141,3 +141,72 @@
 @utility cat-dot {
   background-color: var(--cat, var(--vm-cat-gray));
 }
+
+
+/* ── Ví Mây · pastel polish (visual-only) ────────────────────────────────
+   Preserve the existing palette, schedule-category colors, layout and behavior.
+   These accents add depth without changing the meaning of any category tint.
+*/
+@layer base {
+  body {
+    background-image:
+      radial-gradient(ellipse at 4% 4%, color-mix(in oklch, var(--vm-blush) 25%, transparent) 0, transparent 28rem),
+      radial-gradient(ellipse at 96% 18%, color-mix(in oklch, var(--vm-lavender) 30%, transparent) 0, transparent 30rem),
+      radial-gradient(ellipse at 88% 96%, color-mix(in oklch, var(--vm-sky) 34%, transparent) 0, transparent 32rem);
+    background-attachment: fixed;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--vm-sage-dark);
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background: color-mix(in oklch, var(--vm-lavender) 72%, white);
+    color: var(--vm-ink);
+  }
+}
+
+/* Slightly richer surfaces for existing dashboard and content cards. */
+@media (hover: hover) and (pointer: fine) {
+  main .rounded-3xl.border,
+  main .rounded-2xl.border {
+    transition:
+      box-shadow 180ms ease,
+      border-color 180ms ease,
+      transform 180ms ease;
+  }
+
+  main .rounded-3xl.border:hover,
+  main .rounded-2xl.border:hover {
+    border-color: color-mix(in oklch, var(--vm-lavender-dark) 18%, white);
+    box-shadow: 0 10px 28px -18px color-mix(in oklch, var(--vm-lavender-dark) 38%, transparent);
+  }
+}
+
+/* Existing navigation icons get a soft, consistent visual finish. */
+aside nav a > svg {
+  flex: none;
+  stroke-width: 1.8;
+  transition: transform 180ms ease, color 180ms ease;
+}
+
+aside nav a:hover > svg {
+  transform: translateY(-1px);
+}
+
+aside nav a[class*="bg-sage/30"] {
+  box-shadow: inset 3px 0 0 var(--vm-sage-dark);
+}
+
+/* Respect reduced-motion preferences and keep calendar/category chips untouched. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
