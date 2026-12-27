@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { CalendarDays, Cat, ChevronDown, Clock3, Sparkles } from 'lucide-react'
+import { CalendarDays, Cat, Clock3, Sparkles } from 'lucide-react'
 import { freeSlots, slotTime, weekDates } from '@/features/shifts/freeSlots'
 import { kindLabels, scheduleKind, scheduleStyle } from '@/features/shifts/shiftKind'
 import type { WorkShift } from '@/features/shifts/useShifts'
