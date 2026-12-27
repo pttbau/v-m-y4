@@ -210,3 +210,87 @@ aside nav a[class*="bg-sage/30"] {
     transition-duration: 0.01ms !important;
   }
 }
+
+
+/* ── Ví Mây · Cloud atmosphere update (visual-only) ──────────────────────
+   More visible pastel scenery while preserving layout, app behavior,
+   financial data, and the existing calendar/category color system.
+*/
+@layer base {
+  body {
+    background-color: var(--vm-cream);
+    background-image:
+      radial-gradient(ellipse at 7% 12%, color-mix(in oklch, var(--vm-blush) 42%, transparent) 0, transparent 24rem),
+      radial-gradient(ellipse at 92% 10%, color-mix(in oklch, var(--vm-lavender) 48%, transparent) 0, transparent 27rem),
+      radial-gradient(ellipse at 88% 88%, color-mix(in oklch, var(--vm-sky) 48%, transparent) 0, transparent 30rem),
+      radial-gradient(ellipse at 18% 92%, color-mix(in oklch, var(--vm-butter) 38%, transparent) 0, transparent 25rem);
+    background-attachment: fixed;
+    background-repeat: no-repeat;
+  }
+
+  /* Soft cloud silhouettes sit behind the app and never intercept clicks. */
+  body::before,
+  body::after {
+    content: "";
+    position: fixed;
+    z-index: 0;
+    pointer-events: none;
+    background-repeat: no-repeat;
+    filter: blur(1px);
+  }
+
+  body::before {
+    width: 310px;
+    height: 150px;
+    top: 92px;
+    right: 2.5vw;
+    opacity: 0.5;
+    background:
+      radial-gradient(ellipse at 22% 70%, color-mix(in oklch, white 86%, var(--vm-sky)) 0 22%, transparent 23%),
+      radial-gradient(ellipse at 43% 48%, color-mix(in oklch, white 88%, var(--vm-lavender)) 0 31%, transparent 32%),
+      radial-gradient(ellipse at 67% 66%, color-mix(in oklch, white 86%, var(--vm-blush)) 0 24%, transparent 25%);
+  }
+
+  body::after {
+    width: 250px;
+    height: 120px;
+    left: 275px;
+    bottom: 3vh;
+    opacity: 0.42;
+    background:
+      radial-gradient(ellipse at 25% 68%, color-mix(in oklch, white 88%, var(--vm-butter)) 0 23%, transparent 24%),
+      radial-gradient(ellipse at 48% 46%, color-mix(in oklch, white 88%, var(--vm-sage)) 0 32%, transparent 33%),
+      radial-gradient(ellipse at 73% 68%, color-mix(in oklch, white 88%, var(--vm-sky)) 0 23%, transparent 24%);
+  }
+
+  body > div:first-of-type {
+    position: relative;
+    z-index: 1;
+  }
+}
+
+/* Give existing content surfaces a gentle paper-like lift. */
+main .rounded-3xl.border,
+main .rounded-2xl.border {
+  box-shadow:
+    0 8px 26px -22px color-mix(in oklch, var(--vm-ink) 32%, transparent),
+    0 1px 0 color-mix(in oklch, white 80%, transparent);
+}
+
+@media (max-width: 767px) {
+  body::before {
+    width: 190px;
+    height: 100px;
+    top: 76px;
+    right: -42px;
+    opacity: 0.28;
+  }
+
+  body::after {
+    width: 160px;
+    height: 90px;
+    left: -58px;
+    bottom: 5vh;
+    opacity: 0.24;
+  }
+}
