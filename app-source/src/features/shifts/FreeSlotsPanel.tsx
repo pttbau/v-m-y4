@@ -23,11 +23,7 @@ export default function FreeSlotsPanel({ date, shifts, draft, excludeId, error }
         const label = new Date(day.date + 'T12:00:00').toLocaleDateString('vi-VN', { weekday: 'short' })
         return <div key={day.date} className="rounded-2xl border border-ink/5 bg-cream/55 p-3">
           <div className="mb-2 flex items-baseline justify-between gap-2"><p className="text-sm font-semibold capitalize">{label} <span className="font-normal text-ink-soft">{day.date.slice(8,10)}/{day.date.slice(5,7)}</span></p><p className="text-sm font-semibold tabular-nums text-sage-dark">{formatMinutes(total)} <span className="text-xs font-normal">rảnh</span></p></div>
-          <div className="relative h-7 overflow-hidden rounded-lg border border-ink/5 bg-white">
-            <div className="absolute inset-0 grid grid-cols-4 divide-x divide-ink/5">{[0,1,2,3].map(n => <span key={n} />)}</div>
-            {day.slots.map(slot => <div key={slot.start} title={`${slotTime(slot.start)}–${slotTime(slot.end)}`} className="absolute inset-y-0 rounded-md border border-sage-dark/15 bg-sage/55" style={{ left: `${slot.start / 1440 * 100}%`, width: `${(slot.end - slot.start) / 1440 * 100}%` }} />)}
-          </div>
-          <div className="mt-1.5 flex flex-wrap gap-1.5">{day.slots.length ? day.slots.map(slot => <span key={slot.start} className="rounded-full bg-sage/25 px-2.5 py-1 text-xs font-medium tabular-nums text-sage-dark">{slotTime(slot.start)}–{slotTime(slot.end)}</span>) : <span className="text-xs text-ink-soft">Chưa có khoảng rảnh trong ngày này</span>}</div>
+          <div className="flex flex-wrap gap-1.5">{day.slots.length ? day.slots.map(slot => <span key={slot.start} className="rounded-full bg-sage/25 px-2.5 py-1 text-xs font-medium tabular-nums text-sage-dark">{slotTime(slot.start)}–{slotTime(slot.end)}</span>) : <span className="text-xs text-ink-soft">Chưa có khoảng rảnh trong ngày này</span>}</div>
         </div>
       })}</div>
       <div className="mt-3 flex items-center gap-2 rounded-xl bg-lavender/25 px-3 py-2 text-xs text-lavender-dark"><Sparkles className="h-4 w-4 shrink-0" /> Chọn một ngày trên lịch để xem chi tiết các khoảng thời gian.</div>
