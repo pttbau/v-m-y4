@@ -261,7 +261,7 @@ export default function AddShiftModal({ open, onClose, onSaved, shift, defaultDa
       <button aria-label="Đóng" onClick={onClose} className="absolute inset-0 bg-ink/30 backdrop-blur-sm" />
       <form
         onSubmit={handleSubmit}
-        className={`relative max-h-screen w-full overflow-y-auto rounded-3xl border border-ink/5 bg-cream p-6 shadow-soft ${splitPay ? 'max-w-2xl' : 'max-w-md'}`}
+        role="dialog" aria-modal="true" aria-label={kind === 'personal' ? 'Thêm việc cá nhân hoặc sự kiện' : 'Thêm ca làm'} className={`relative max-h-[calc(100dvh-2rem)] w-full overflow-y-auto rounded-3xl border border-blush-dark/15 bg-cream p-4 shadow-soft sm:p-6 ${kind === 'personal' ? 'max-w-3xl' : splitPay ? 'max-w-2xl' : 'max-w-md'}`}
       >
         <div className="mb-4 flex items-center justify-between">
           <h2 className="flex items-center gap-2 text-lg font-semibold">
@@ -276,7 +276,7 @@ export default function AddShiftModal({ open, onClose, onSaved, shift, defaultDa
         </div>
 
         <div className="space-y-3 text-sm">
-          <label className="block">Loại lịch<select aria-label="Loại lịch" className={inputClass} value={kind} onChange={e => setKind(e.target.value as ScheduleKind)}>{Object.entries(kindLabels).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label>
+          {defaultKind !== 'personal' && <label className="block">Loại lịch<select aria-label="Loại lịch" className={inputClass} value={kind} onChange={e => setKind(e.target.value as ScheduleKind)}>{Object.entries(kindLabels).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label>}
           {kind !== 'work' && <p className="rounded-xl bg-sage/20 p-3">Không tính lương. Lịch này vẫn chiếm thời gian bận.</p>}
           <label className="block" htmlFor="date-shifts-AddShiftModal-1">
             <span className="mb-1 block font-medium">{kind === 'personal' ? 'Ngày diễn ra' : 'Ngày làm'}</span>
@@ -485,7 +485,7 @@ export default function AddShiftModal({ open, onClose, onSaved, shift, defaultDa
             type="submit" disabled={saving}
             className="rounded-xl bg-sage-dark px-4 py-2 text-sm font-medium text-cream shadow-soft transition hover:brightness-110 disabled:opacity-60"
           >
-            {saving ? 'Đang lưu…' : editing ? 'Lưu thay đổi' : 'Lưu ca làm'}
+            {saving ? 'Đang lưu…' : editing ? 'Lưu thay đổi' : kind === 'personal' ? 'Lưu sự kiện' : 'Lưu ca làm'}
           </button>
         </div>
       </form>
