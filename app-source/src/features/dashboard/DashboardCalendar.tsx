@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { CalendarDays, CalendarPlus } from 'lucide-react'
+import { CalendarDays, CalendarPlus, Sparkles } from 'lucide-react'
 import { weekDates } from '@/features/shifts/freeSlots'
 import { scheduleStyle } from '@/features/shifts/shiftKind'
 import type { WorkShift } from '@/features/shifts/useShifts'
@@ -8,11 +8,12 @@ import ScheduleBoard from '@/features/shifts/ScheduleBoard'
 
 type View = 'week' | 'month'
 
-export default function DashboardCalendar({ month, today, shifts, onAddShift }: {
+export default function DashboardCalendar({ month, today, shifts, onAddShift, onAddPersonal }: {
   month: string
   today: string
   shifts: readonly WorkShift[]
   onAddShift: (date: string, start?: string, end?: string) => void
+  onAddPersonal: (date: string) => void
 }) {
   const [selected, setSelected] = useState(today)
   const [view, setView] = useState<View>('week')
@@ -50,7 +51,10 @@ export default function DashboardCalendar({ month, today, shifts, onAddShift }: 
           <button type="button" aria-pressed={view === 'week'} onClick={() => setView('week')} className={`rounded-lg px-3 py-1.5 text-xs font-medium ${view === 'week' ? 'bg-white text-sage-dark shadow-sm' : 'text-ink-soft'}`}>Tuần</button>
           <button type="button" aria-pressed={view === 'month'} onClick={() => setView('month')} className={`rounded-lg px-3 py-1.5 text-xs font-medium ${view === 'month' ? 'bg-white text-sage-dark shadow-sm' : 'text-ink-soft'}`}>Tháng</button>
         </div>
-        <button type="button" onClick={() => onAddShift(selected)} className="inline-flex items-center gap-1 rounded-xl bg-sage/30 px-3 py-2 text-xs font-semibold text-sage-dark"><CalendarPlus className="h-3.5 w-3.5"/>+ Ca làm</button>
+        <div className="flex flex-wrap items-center gap-2">
+          <button type="button" onClick={() => onAddShift(selected)} className="inline-flex items-center gap-1 rounded-full bg-sage/30 px-3.5 py-2 text-xs font-semibold text-sage-dark transition hover:bg-sage/45"><CalendarPlus className="h-3.5 w-3.5"/>+ Ca làm</button>
+          <button type="button" onClick={() => onAddPersonal(selected)} className="inline-flex items-center gap-1 rounded-full border border-blush-dark/15 bg-blush/35 px-3.5 py-2 text-xs font-semibold text-blush-dark transition hover:bg-blush/55"><Sparkles className="h-3.5 w-3.5"/>Lịch rảnh</button>
+        </div>
       </div>
 
 
