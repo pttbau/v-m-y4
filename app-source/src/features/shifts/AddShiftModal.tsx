@@ -32,6 +32,7 @@ interface AddShiftModalProps {
   defaultDate?: string | undefined
   defaultStart?: string | undefined
   defaultEnd?: string | undefined
+  defaultKind?: ScheduleKind | undefined
 }
 
 const inputClass =
@@ -50,11 +51,11 @@ const clockAt = (start: string, offset: number) => {
   return `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`
 }
 
-export default function AddShiftModal({ open, onClose, onSaved, shift, defaultDate, defaultStart, defaultEnd }: AddShiftModalProps) {
+export default function AddShiftModal({ open, onClose, onSaved, shift, defaultDate, defaultStart, defaultEnd, defaultKind }: AddShiftModalProps) {
   const today = vietnamIsoDate()
   const editing = shift !== undefined
   const [automaticPay, setAutomaticPay] = useState(!editing)
-  const [kind, setKind] = useState<ScheduleKind>(shift ? scheduleKind(shift) : 'work')
+  const [kind, setKind] = useState<ScheduleKind>(shift ? scheduleKind(shift) : defaultKind ?? 'work')
   const [date, setDate] = useState(shift?.date ?? defaultDate ?? today)
   const [start, setStart] = useState(shift ? shift.start.slice(0, 5) : defaultStart ?? '08:00')
   const [end, setEnd] = useState(shift ? shift.end.slice(0, 5) : defaultEnd ?? '17:00')
@@ -267,7 +268,7 @@ export default function AddShiftModal({ open, onClose, onSaved, shift, defaultDa
             <span className="grid h-9 w-9 place-items-center rounded-xl bg-sky text-sky-dark">
               {editing ? <Pencil className="h-4 w-4" /> : <CalendarPlus className="h-4 w-4" />}
             </span>
-            {editing ? 'Sửa ca làm' : 'Thêm ca làm'}
+            {editing ? (kind === 'personal' ? 'Sửa lịch cá nhân' : 'Sửa ca làm') : (kind === 'personal' ? 'Thêm việc cá nhân / sự kiện' : 'Thêm ca làm')}
           </h2>
           <button type="button" onClick={onClose} className="rounded-full p-1.5 text-ink-soft transition hover:bg-ink/5 hover:text-ink" aria-label="Đóng biểu mẫu">
             <X className="h-5 w-5" />
@@ -451,9 +452,9 @@ export default function AddShiftModal({ open, onClose, onSaved, shift, defaultDa
 
           </fieldset>
           <label className="block">
-            <span className="mb-1 block font-medium">Nơi làm (không bắt buộc)</span>
+            <span className="mb-1 block font-medium">{kind === 'personal' ? 'Tên việc / sự kiện' : 'Nơi làm'} (không bắt buộc)</span>
             <input
-              type="text" placeholder="VD: Study space" value={place}
+              type="text" placeholder={kind === 'personal' ? 'VD: Làm bài tập, đi chơi, hẹn gặp…' : 'VD: Study space'} value={place}
               onChange={(e) => setPlace(e.target.value)}
               className={inputClass}
             />
