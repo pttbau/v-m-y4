@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { ChevronDown, ChevronUp } from 'lucide-react'
-import { formatDayMonth, weekdayLabel } from '@/lib/format'
+import { weekdayLabel } from '@/lib/format'
 import { freeSlots } from './freeSlots'
 import ScheduleTimeline from './ScheduleTimeline'
 import type { WorkShift } from './useShifts'
