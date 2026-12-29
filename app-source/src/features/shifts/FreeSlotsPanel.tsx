@@ -19,7 +19,7 @@ const dayLabel = (date: string) => {
   const day = new Date(`${date}T00:00:00Z`)
   return new Intl.DateTimeFormat('vi-VN', { weekday: 'short', timeZone: 'UTC' }).format(day)
 }
-const dateLabel = (date: string) => date.split('-').reverse().slice(0, 2).join('/')
+const dateLabel = (date: string) => date.split('-').reverse().join('/')
 
 export default function FreeSlotsPanel({ date, shifts, draft, excludeId, error, onSelectSlot }: FreeSlotsPanelProps) {
   const [mode, setMode] = useState<'day' | 'week'>('day')
