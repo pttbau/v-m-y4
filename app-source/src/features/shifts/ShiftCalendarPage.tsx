@@ -62,8 +62,9 @@ export default function ShiftCalendarPage({ focusShiftId }: { focusShiftId?: str
   }, [focusShiftId, shifts, navigate])
 
   const monthShifts = month ? shifts.filter((s) => s.date.startsWith(month)) : []
-  const monthMinutes = monthShifts.reduce((sum, s) => sum + shiftWorkedMinutes(s), 0)
-  const monthPay = monthShifts.reduce((sum, s) => sum + shiftPay(s), 0)
+  const paidShifts = monthShifts.filter(isPaidWork)
+  const monthMinutes = paidShifts.reduce((sum, s) => sum + shiftWorkedMinutes(s), 0)
+  const monthPay = paidShifts.reduce((sum, s) => sum + shiftPay(s), 0)
 
   const byDate = useMemo(() => {
     const map = new Map<string, WorkShift[]>()
@@ -114,7 +115,7 @@ export default function ShiftCalendarPage({ focusShiftId }: { focusShiftId?: str
       {error && <p className="rounded-xl bg-blush/40 px-3 py-2 text-sm text-blush-dark">Không lưu được dữ liệu: {error}</p>}
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <StatCard label="Số ca trong tháng" value={String(monthShifts.length)} icon={CalendarPlus} tint="sky" />
+        <StatCard label="Số ca làm trong tháng" value={String(paidShifts.length)} icon={CalendarPlus} tint="sky" />
         <StatCard label="Giờ làm tính lương" value={formatMinutes(monthMinutes)} hint="Đã trừ thời gian nghỉ" icon={Clock} tint="lavender" />
         <StatCard label="Tiền công dự kiến" value={formatMoney(monthPay)} icon={Coins} tint="butter" />
       </div>
