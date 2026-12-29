@@ -8,6 +8,7 @@ import MonthSwitcher, { monthLabel } from '@/components/common/MonthSwitcher'
 import StatCard from '@/components/common/StatCard'
 import ConfirmModal from '@/features/income/ConfirmModal'
 import AddShiftModal from '@/features/shifts/AddShiftModal'
+import type { ScheduleKind } from '@/features/shifts/shiftKind'
 import { formatMinutes } from '@/features/shifts/shiftPay'
 import { useShifts } from '@/features/shifts/useShifts'
 import { formatDate, typeMeta } from '@/features/wallet/accountMeta'
@@ -27,7 +28,7 @@ export default function DashboardPage() {
   const { shifts, error: shiftsError } = useShifts()
   const [today, setToday] = useState<string | null>(null)
   const [month, setMonth] = useState<string | null>(null)
-  const [addShift, setAddShift] = useState<{ date: string; start?: string; end?: string } | null>(null)
+  const [addShift, setAddShift] = useState<{ date: string; start?: string; end?: string; kind?: ScheduleKind } | null>(null)
   const [removing, setRemoving] = useState<Activity | null>(null)
 
   useEffect(() => {
@@ -87,7 +88,7 @@ export default function DashboardPage() {
         </StatLink>
       </div>
 
-      {today && <DashboardCalendar month={m} today={today} shifts={shifts} onAddShift={(date, start, end) => setAddShift({ date, start, end })} />}
+      {today && <DashboardCalendar month={m} today={today} shifts={shifts} onAddShift={(date, start, end) => setAddShift({ date, start, end })} onAddPersonal={(date) => setAddShift({ date, kind: 'personal' })} />}
 
       <QuickActions />
 
@@ -180,7 +181,7 @@ export default function DashboardPage() {
       </div>
 
       {addShift && (
-        <AddShiftModal open defaultDate={addShift.date} defaultStart={addShift.start} defaultEnd={addShift.end} onClose={() => setAddShift(null)} onSaved={() => setAddShift(null)} key={`dashboard-shift-${addShift.date}-${addShift.start ?? 'default'}`} />
+        <AddShiftModal open defaultDate={addShift.date} defaultStart={addShift.start} defaultEnd={addShift.end} defaultKind={addShift.kind} onClose={() => setAddShift(null)} onSaved={() => setAddShift(null)} key={`dashboard-shift-${addShift.date}-${addShift.start ?? 'default'}-${addShift.kind ?? 'work'}`} />
       )}
       {removing && (
         <ConfirmModal title="Xoá khoản chi?" icon={Trash2} tint="blush" confirmLabel="Xoá khoản chi" danger onClose={() => setRemoving(null)}
