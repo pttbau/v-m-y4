@@ -419,3 +419,20 @@ main .rounded-2xl.border {
   background-repeat: no-repeat;
   background-blend-mode: normal, normal, normal, soft-light;
 }
+
+.vm-schedule-board::before {
+  content: '';
+  position: absolute;
+  top: 10px;
+  right: 16px;
+  width: 34px;
+  height: 34px;
+  opacity: .28;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 50% 12%, #e9bfd0 0 18%, transparent 20%),
+    radial-gradient(ellipse at 88% 50%, #e9bfd0 0 18%, transparent 20%),
+    radial-gradient(ellipse at 50% 88%, #e9bfd0 0 18%, transparent 20%),
+    radial-gradient(ellipse at 12% 50%, #e9bfd0 0 18%, transparent 20%),
+    radial-gradient(circle at 50% 50%, #c9a9b9 0 12%, transparent 14%);
+}
