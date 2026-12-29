@@ -51,9 +51,9 @@ export default function DashboardCalendar({ month, today, shifts, onAddShift, on
           <button type="button" aria-pressed={view === 'week'} onClick={() => setView('week')} className={`rounded-lg px-3 py-1.5 text-xs font-medium ${view === 'week' ? 'bg-white text-sage-dark shadow-sm' : 'text-ink-soft'}`}>Tuần</button>
           <button type="button" aria-pressed={view === 'month'} onClick={() => setView('month')} className={`rounded-lg px-3 py-1.5 text-xs font-medium ${view === 'month' ? 'bg-white text-sage-dark shadow-sm' : 'text-ink-soft'}`}>Tháng</button>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <button type="button" onClick={() => onAddShift(selected)} className="inline-flex items-center gap-1 rounded-full bg-sage/30 px-3.5 py-2 text-xs font-semibold text-sage-dark transition hover:bg-sage/45"><CalendarPlus className="h-3.5 w-3.5"/>+ Ca làm</button>
-          <button type="button" onClick={() => onAddPersonal(selected)} className="inline-flex items-center gap-1 rounded-full border border-blush-dark/15 bg-blush/35 px-3.5 py-2 text-xs font-semibold text-blush-dark transition hover:bg-blush/55"><Sparkles className="h-3.5 w-3.5"/>Khoảng thời gian rảnh</button>
+        <div className="flex shrink-0 flex-nowrap items-center gap-1.5 sm:gap-2">
+          <button type="button" onClick={() => onAddShift(selected)} className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-sage/30 px-2.5 py-2 text-[11px] font-semibold sm:px-3.5 sm:text-xs text-sage-dark transition hover:bg-sage/45"><CalendarPlus className="h-3.5 w-3.5"/>+ Ca làm</button>
+          <button type="button" onClick={() => onAddPersonal(selected)} className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-blush-dark/15 bg-blush/35 px-2.5 py-2 text-[11px] font-semibold sm:px-3.5 sm:text-xs text-blush-dark transition hover:bg-blush/55"><Sparkles className="h-3.5 w-3.5"/>Khoảng thời gian rảnh</button>
         </div>
       </div>
 
