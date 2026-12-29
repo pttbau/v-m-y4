@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { CalendarDays, Clock3, Layers3 } from 'lucide-react'
 import FreeSlotsPanel from './FreeSlotsPanel'
 import ScheduleTimeline from './ScheduleTimeline'
-import type { ScheduledTime } from './freeSlots'
 import type { WorkShift } from './useShifts'
 
 type View = 'all' | 'work' | 'free'
@@ -19,7 +18,6 @@ export default function ScheduleBoard({ date, shifts, error, onSelectSlot, onSel
     { id: 'work', label: 'Ca làm', Icon: CalendarDays },
     { id: 'free', label: 'Rảnh', Icon: Clock3 },
   ]
-  const times: ScheduledTime[] = shifts
   return (
     <section aria-label="Lịch của bạn" className="vm-schedule-board space-y-3 rounded-[1.7rem] border p-3 sm:p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -31,8 +29,8 @@ export default function ScheduleBoard({ date, shifts, error, onSelectSlot, onSel
           </button>)}
         </div>
       </div>
-      {(view === 'all' || view === 'free') && <FreeSlotsPanel date={date} shifts={times} error={error} onSelectSlot={onSelectSlot} />}
       {(view === 'all' || view === 'work') && <ScheduleTimeline date={date} shifts={shifts} onSelect={onSelectShift} />}
+      {(view === 'all' || view === 'free') && <FreeSlotsPanel date={date} shifts={shifts} error={error} onSelectSlot={onSelectSlot} />}
     </section>
   )
 }
