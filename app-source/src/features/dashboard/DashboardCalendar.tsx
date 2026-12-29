@@ -68,7 +68,7 @@ export default function DashboardCalendar({ month, today, shifts, onAddShift, on
           const isSelected = selected === day
           const hasMarkers = dayShifts.length > 0
           return (
-            <button key={day} type="button" onClick={() => setSelected(day)} aria-pressed={isSelected} aria-label={`${weekdayLabel(day)} ${day}, ${dayShifts.length} ca`} className={`min-h-[58px] rounded-xl border p-1.5 text-center transition sm:min-h-[68px] sm:p-2 ${isSelected ? 'border-sage-dark bg-sage/20 ring-1 ring-sage/30' : 'border-ink/5 bg-white/70 hover:bg-lavender/20'} ${day === today ? 'font-semibold' : ''}`}>
+            <button key={day} type="button" onClick={() => setSelected(day)} aria-pressed={isSelected} aria-label={`${weekdayLabel(day)} ${day}, ${dayShifts.length} mục lịch`} className={`min-h-[58px] rounded-xl border p-1.5 text-center transition sm:min-h-[68px] sm:p-2 ${isSelected ? 'border-sage-dark bg-sage/20 ring-1 ring-sage/30' : 'border-ink/5 bg-white/70 hover:bg-lavender/20'} ${day === today ? 'font-semibold' : ''}`}>
               <span className="block text-sm tabular-nums">{Number(day.slice(-2))}</span>
               {hasMarkers && <span className="mt-1 flex min-h-2 items-center justify-center gap-1">
                 {dayShifts.slice(0, 3).map(s => <i key={s.id} className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: scheduleStyle(s).borderLeft.split(' ').at(-1) }} />)}
