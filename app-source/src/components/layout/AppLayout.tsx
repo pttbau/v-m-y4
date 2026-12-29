@@ -10,7 +10,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
   return (
     <div className="vm-app-shell min-h-screen">
       {/* Desktop sidebar */}
-      <aside className="vm-glass-nav fixed inset-y-0 left-0 hidden w-64 border-r border-ink/5 md:block">
+      <aside className="vm-glass-nav fixed inset-y-0 left-0 z-30 hidden w-64 border-r border-ink/5 md:block">
         <Sidebar />
       </aside>
 
