@@ -104,7 +104,7 @@ export default function ShiftCalendarPage({ focusShiftId }: { focusShiftId?: str
             <CalendarSearch className="h-4 w-4" /> Nhập từ Google Calendar
           </button>
           <button type="button" onClick={() => setDialog({ kind: 'add', date: selected ?? todayIso(), defaultKind: 'personal' })} className={secondaryBtn}>
-            <CalendarPlus className="h-4 w-4" /> Lịch rảnh
+            <CalendarPlus className="h-4 w-4" /> Khoảng thời gian rảnh
           </button>
           <button type="button" onClick={() => setDialog({ kind: 'add', date: selected ?? todayIso() })} className={primaryBtn}>
             <CalendarPlus className="h-4 w-4" /> Thêm ca
@@ -147,7 +147,7 @@ export default function ShiftCalendarPage({ focusShiftId }: { focusShiftId?: str
                   key={iso} type="button" onClick={() => setSelected(iso)} aria-pressed={isSel}
                   aria-label={`${formatDate(iso)}${list.length ? `, ${list.length} ca` : ''}`}
                   className={`flex min-h-14 flex-col items-stretch gap-1 rounded-xl border p-1 text-left transition sm:min-h-20 sm:p-1.5 ${
-                    isSel ? 'border-sage-dark bg-sage/20' : 'border-ink/5 bg-white/60 hover:bg-lavender/30'
+                    isSel ? 'border-sage-dark/25 bg-sage/20' : 'border-transparent bg-white/55 hover:bg-lavender/30'
                   }`}
                 >
                   <span className={`grid h-6 w-6 place-items-center self-center rounded-full text-xs sm:self-start ${isToday ? 'bg-sage-dark font-semibold text-cream' : ''}`}>
