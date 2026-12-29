@@ -5,6 +5,7 @@ import { kindLabels, scheduleKind, scheduleStyle } from '@/features/shifts/shift
 import type { WorkShift } from '@/features/shifts/useShifts'
 import { formatClockTime, weekdayLabel } from '@/lib/format'
 import { formatMinutes } from '@/features/shifts/shiftPay'
+import ScheduleBoard from '@/features/shifts/ScheduleBoard'
 
 type Filter = 'all' | 'shifts' | 'free'
 type View = 'week' | 'month'
@@ -13,7 +14,7 @@ export default function DashboardCalendar({ month, today, shifts, onAddShift }: 
   month: string
   today: string
   shifts: readonly WorkShift[]
-  onAddShift: () => void
+  onAddShift: (date: string, start?: string, end?: string) => void
 }) {
   const [selected, setSelected] = useState(today)
   const [filter, setFilter] = useState<Filter>('all')
@@ -109,7 +110,7 @@ export default function DashboardCalendar({ month, today, shifts, onAddShift }: 
             <p className="text-sm font-semibold">{weekdayLabel(selected)}, {selected.slice(8, 10)}/{selected.slice(5, 7)}</p>
             <p className="mt-0.5 text-xs text-ink-soft">{filter === 'shifts' ? `${selectedShifts.length} ca làm` : filter === 'free' ? `${formatMinutes(totalFree)} có thể sắp xếp` : `${selectedShifts.length} ca làm · ${formatMinutes(totalFree)} có thể sắp xếp`}</p>
           </div>
-          <button type="button" onClick={onAddShift} className="inline-flex items-center gap-1 rounded-xl bg-sage/30 px-3 py-2 text-xs font-semibold text-sage-dark hover:bg-sage/45">+ Ca làm</button>
+          <button type="button" onClick={() => onAddShift(selected)} className="inline-flex items-center gap-1 rounded-xl bg-sage/30 px-3 py-2 text-xs font-semibold text-sage-dark hover:bg-sage/45">+ Ca làm</button>
         </div>
 
         {filter !== 'free' && (
@@ -133,6 +134,7 @@ export default function DashboardCalendar({ month, today, shifts, onAddShift }: 
           </div>
         )}
       </div>
+      <div className="mt-4"><ScheduleBoard date={selected} shifts={shifts} onSelectSlot={(date, start, end) => onAddShift(date, start, end)} /></div>
       <p className="mt-3 flex items-start gap-2 text-[11px] leading-relaxed text-ink-soft"><Cat className="mt-0.5 h-3.5 w-3.5 shrink-0 text-lavender-dark" /> Lịch rảnh được tính riêng từ các ca làm đã lưu; chỉ dùng để hiển thị, không ghi đè hay thay đổi ca làm.</p>
     </section>
   )
