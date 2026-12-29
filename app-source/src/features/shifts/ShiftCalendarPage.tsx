@@ -12,6 +12,7 @@ import { formatMoney, todayIso } from '@/features/wallet/walletLogic'
 import { formatClockTime, weekdayLabel } from '@/lib/format'
 import { isPaidWork, kindLabels, scheduleKind, kindColors, scheduleStyle } from './shiftKind'
 import FreeSlotsPanel from './FreeSlotsPanel'
+import ScheduleTimeline from './ScheduleTimeline'
 import AddShiftModal from './AddShiftModal'
 import GoogleCalendarImportModal from './GoogleCalendarImportModal'
 import { formatMinutes, segmentPay, segmentWorkedMinutes, shiftPay, shiftWorkedMinutes } from './shiftPay'
@@ -111,7 +112,7 @@ export default function ShiftCalendarPage({ focusShiftId }: { focusShiftId?: str
 
       {selected && <FreeSlotsPanel date={selected} shifts={shifts} error={error} onSelectSlot={(date, start, end) => setDialog({ kind: 'add', date, start, end })} />}
 
-      {error && <p className="rounded-xl bg-blush/40 px-3 py-2 text-sm text-blush-dark">Không lưu được dữ liệu: {error}</p>}
+      {selected && <ScheduleTimeline date={selected} shifts={shifts} onSelect={(shift) => setDialog({ kind: 'view', shift })} />}\n\n      {error && <p className="rounded-xl bg-blush/40 px-3 py-2 text-sm text-blush-dark">Không lưu được dữ liệu: {error}</p>}
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <StatCard label="Số ca trong tháng" value={String(monthShifts.length)} icon={CalendarPlus} tint="sky" />
