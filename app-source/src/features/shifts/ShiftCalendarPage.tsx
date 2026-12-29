@@ -10,7 +10,7 @@ import { formatDate, primaryBtn, secondaryBtn } from '@/features/wallet/accountM
 import { useWallet } from '@/features/wallet/useWallet'
 import { formatMoney, todayIso } from '@/features/wallet/walletLogic'
 import { formatClockTime, weekdayLabel } from '@/lib/format'
-import { isPaidWork, kindLabels, scheduleKind, kindColors, scheduleStyle } from './shiftKind'
+import { isPaidWork, kindLabels, scheduleKind, kindColors, scheduleStyle, type ScheduleKind } from './shiftKind'
 import ScheduleBoard from './ScheduleBoard'
 import AddShiftModal from './AddShiftModal'
 import GoogleCalendarImportModal from './GoogleCalendarImportModal'
@@ -23,7 +23,7 @@ const time = (t: string) => formatClockTime(t)
 const byStart = (a: WorkShift, b: WorkShift) => a.start.localeCompare(b.start)
 
 type Dialog =
-  | { kind: 'add'; date: string; start?: string; end?: string }
+  | { kind: 'add'; date: string; start?: string; end?: string; defaultKind?: ScheduleKind }
   | { kind: 'edit'; shift: WorkShift }
   | { kind: 'view'; shift: WorkShift }
   | { kind: 'delete'; shift: WorkShift }
@@ -65,6 +65,13 @@ export default function ShiftCalendarPage({ focusShiftId }: { focusShiftId?: str
   const monthMinutes = monthShifts.reduce((sum, s) => sum + shiftWorkedMinutes(s), 0)
   const monthPay = monthShifts.reduce((sum, s) => sum + shiftPay(s), 0)
 
+  const byDate = useMemo(() => {
+    const map = new Map<string, WorkShift[]>()
+    for (const shift of shifts) map.set(shift.date, [...(map.get(shift.date) ?? []), shift])
+    for (const list of map.values()) list.sort(byStart)
+    return map
+  }, [shifts])
+
   // Luôn lấy bản mới nhất của ca đang mở (sau khi sửa).
   const live = (s: WorkShift) => shifts.find((x) => x.id === s.id) ?? s
 
@@ -94,6 +101,9 @@ export default function ShiftCalendarPage({ focusShiftId }: { focusShiftId?: str
         <div className="flex flex-wrap gap-2">
           <button type="button" onClick={() => setDialog({ kind: 'google-import' })} className={secondaryBtn}>
             <CalendarSearch className="h-4 w-4" /> Nhập từ Google Calendar
+          </button>
+          <button type="button" onClick={() => setDialog({ kind: 'add', date: selected ?? todayIso(), defaultKind: 'personal' })} className={secondaryBtn}>
+            <CalendarPlus className="h-4 w-4" /> Lịch rảnh
           </button>
           <button type="button" onClick={() => setDialog({ kind: 'add', date: selected ?? todayIso() })} className={primaryBtn}>
             <CalendarPlus className="h-4 w-4" /> Thêm ca
@@ -167,7 +177,7 @@ export default function ShiftCalendarPage({ focusShiftId }: { focusShiftId?: str
       {selected && <ScheduleBoard date={selected} shifts={shifts} error={error} onSelectSlot={(date, start, end) => setDialog({ kind: 'add', date, start, end })} onSelectShift={(shift) => setDialog({ kind: 'view', shift })} />}
 
       {dialog?.kind === 'add' && (
-        <AddShiftModal open defaultDate={dialog.date} defaultStart={dialog.start} defaultEnd={dialog.end} onClose={close} onSaved={() => setSelected(dialog.date)} key={`add-${dialog.date}-${dialog.start ?? 'default'}`} />
+        <AddShiftModal open defaultDate={dialog.date} defaultStart={dialog.start} defaultEnd={dialog.end} defaultKind={dialog.defaultKind} onClose={close} onSaved={() => setSelected(dialog.date)} key={`add-${dialog.date}-${dialog.start ?? 'default'}-${dialog.defaultKind ?? 'work'}`} />
       )}
       {dialog?.kind === 'google-import' && <GoogleCalendarImportModal onClose={close} />}
       {dialog?.kind === 'edit' && (
