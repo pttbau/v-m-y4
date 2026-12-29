@@ -61,17 +61,9 @@ export default function ShiftCalendarPage({ focusShiftId }: { focusShiftId?: str
     void navigate({ to: '/lich-lam', search: {}, replace: true })
   }, [focusShiftId, shifts, navigate])
 
-  const byDate = useMemo(() => {
-    const map = new Map<string, WorkShift[]>()
-    for (const s of shifts) map.set(s.date, [...(map.get(s.date) ?? []), s])
-    for (const list of map.values()) list.sort(byStart)
-    return map
-  }, [shifts])
-
   const monthShifts = month ? shifts.filter((s) => s.date.startsWith(month)) : []
   const monthMinutes = monthShifts.reduce((sum, s) => sum + shiftWorkedMinutes(s), 0)
   const monthPay = monthShifts.reduce((sum, s) => sum + shiftPay(s), 0)
-  const dayShifts = selected ? byDate.get(selected) ?? [] : []
 
   // Luôn lấy bản mới nhất của ca đang mở (sau khi sửa).
   const live = (s: WorkShift) => shifts.find((x) => x.id === s.id) ?? s
@@ -108,8 +100,6 @@ export default function ShiftCalendarPage({ focusShiftId }: { focusShiftId?: str
           </button>
         </div>
       </div>
-
-      {selected && <ScheduleBoard date={selected} shifts={shifts} error={error} onSelectSlot={(date, start, end) => setDialog({ kind: 'add', date, start, end })} onSelectShift={(shift) => setDialog({ kind: 'view', shift })} />}
 
       {error && <p className="rounded-xl bg-blush/40 px-3 py-2 text-sm text-blush-dark">Không lưu được dữ liệu: {error}</p>}
 
@@ -173,6 +163,8 @@ export default function ShiftCalendarPage({ focusShiftId }: { focusShiftId?: str
         </Card>
 
       </div>
+
+      {selected && <ScheduleBoard date={selected} shifts={shifts} error={error} onSelectSlot={(date, start, end) => setDialog({ kind: 'add', date, start, end })} onSelectShift={(shift) => setDialog({ kind: 'view', shift })} />}
 
       {dialog?.kind === 'add' && (
         <AddShiftModal open defaultDate={dialog.date} defaultStart={dialog.start} defaultEnd={dialog.end} onClose={close} onSaved={() => setSelected(dialog.date)} key={`add-${dialog.date}-${dialog.start ?? 'default'}`} />
