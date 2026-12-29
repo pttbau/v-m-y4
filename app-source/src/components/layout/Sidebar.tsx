@@ -4,9 +4,9 @@ import { APP_NAME, NAV_ITEMS } from '@/app/navigation'
 
 export default function Sidebar({ onNavigate }: { onNavigate?: (() => void) | undefined }) {
   return (
-    <div className="flex h-full flex-col gap-8 p-5">
+    <div className="vm-sidebar-content flex h-full flex-col gap-8 p-5">
       <div className="flex items-center gap-3 px-2">
-        <span className="grid h-10 w-10 place-items-center rounded-2xl bg-sage/50 text-sage-dark">
+        <span className="vm-brand-mark grid h-10 w-10 place-items-center rounded-2xl bg-sage/50 text-sage-dark">
           <Cloud className="h-5 w-5" />
         </span>
         <span className="text-lg font-semibold">{APP_NAME}</span>
