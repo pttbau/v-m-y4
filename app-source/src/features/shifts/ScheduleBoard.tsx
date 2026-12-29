@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ChevronDown, ChevronUp, CalendarDays, Layers3 } from 'lucide-react'
+import { ChevronDown, ChevronUp } from 'lucide-react'
 import ScheduleTimeline from './ScheduleTimeline'
 import type { WorkShift } from './useShifts'
 export default function ScheduleBoard({ date, shifts, error, onSelectSlot, onSelectShift }: {
