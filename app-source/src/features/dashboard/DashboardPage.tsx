@@ -8,8 +8,7 @@ import MonthSwitcher, { monthLabel } from '@/components/common/MonthSwitcher'
 import StatCard from '@/components/common/StatCard'
 import ConfirmModal from '@/features/income/ConfirmModal'
 import AddShiftModal from '@/features/shifts/AddShiftModal'
-import FreeSlotsPanel from '@/features/shifts/FreeSlotsPanel'
-import ScheduleTimeline from '@/features/shifts/ScheduleTimeline'
+import ScheduleBoard from '@/features/shifts/ScheduleBoard'
 import { isPaidWork, kindLabels, scheduleKind, scheduleStyle } from '@/features/shifts/shiftKind'
 import { formatMinutes, shiftPay } from '@/features/shifts/shiftPay'
 import { useShifts, type WorkShift } from '@/features/shifts/useShifts'
@@ -155,7 +154,7 @@ export default function DashboardPage() {
 
         <Card className="vm-calendar-card">
           <CardHeader title="Lịch làm" action={<Link to="/lich-lam" className={linkCls}>Mở lịch <ArrowRight className="h-3.5 w-3.5" /></Link>} />
-          {today && <div className="mb-4 space-y-4"><FreeSlotsPanel date={today} shifts={shifts} error={shiftsError} onSelectSlot={(date, start, end) => setAddShift({ date, start, end })} /><ScheduleTimeline date={today} shifts={shifts} /></div>}
+          {today && <div className="mb-4"><ScheduleBoard date={today} shifts={shifts} error={shiftsError} onSelectSlot={(date, start, end) => setAddShift({ date, start, end })} /></div>}
           {ready && !timeline.last && timeline.upcoming.length === 0 ? (
             <EmptyState icon={CalendarDays} tint="bg-sky text-sky-dark" title="Chưa có ca làm nào">
               <button type="button" onClick={() => setAddShift({ date: today ?? todayIso() })} className={`${linkCls} mt-1`}><CalendarPlus className="h-3.5 w-3.5" /> Thêm ca đầu tiên</button>
