@@ -8,14 +8,14 @@ const HOUR_HEIGHT=56, totalHeight=24*HOUR_HEIGHT
 const minutes=(v:string)=>{const [h,m]=v.split(':').map(Number);return h*60+m}
 const hourLabel=(h:number)=>`${String(h).padStart(2,'0')}:00`
 const hours=(value:number)=>value%60===0?`${value/60}h`:`${(value/60).toFixed(1)}h`
-export default function ScheduleTimeline({date,shifts,onSelect,onAddShift,onAddPersonal}:{date:string;shifts:readonly WorkShift[];onSelect?:(shift:WorkShift)=>void;onAddShift?:(date:string,start:string,end:string)=>void;onAddPersonal?:(date:string,start:string,end:string)=>void}) {
+export default function ScheduleTimeline({date,titleDate,shifts,onSelect,onAddShift,onAddPersonal}:{date:string;titleDate:string;shifts:readonly WorkShift[];onSelect?:(shift:WorkShift)=>void;onAddShift?:(date:string,start:string,end:string)=>void;onAddPersonal?:(date:string,start:string,end:string)=>void}) {
  const items=shifts.filter(s=>s.date===date).slice().sort((a,b)=>a.start.localeCompare(b.start))
  const free=freeSlots(date,shifts)
  const lanes:number[]=[]
  const placed=items.map(shift=>{const start=minutes(shift.start),end=minutes(shift.end),duration=end>start?end-start:1440-start+end,visibleDuration=Math.min(duration,1440-start);let lane=lanes.findIndex(end=>end<=start);if(lane<0)lane=lanes.length;lanes[lane]=start+visibleDuration;return {shift,start,duration,visibleDuration,lane}})
  const laneCount=Math.max(1,lanes.length)
  return <section aria-label="Lưới lịch trong ngày" className="vm-timeline-shell overflow-hidden rounded-[1.5rem] border p-3 sm:p-4">
-  <div className="mb-3 flex items-center justify-between gap-2"><div><p className="text-sm font-semibold">Lịch trong ngày</p><p className="text-xs text-ink-soft">Ca làm, lịch học, lịch cá nhân và khoảng thời gian rảnh</p></div><span className="inline-flex items-center gap-1 rounded-full bg-white/70 px-2.5 py-1 text-xs text-ink-soft"><Clock3 className="h-3.5 w-3.5"/>24 giờ</span></div>
+  <div className="mb-3 flex items-center justify-between gap-2"><div><p className="text-sm font-semibold">Timeline chi tiết · {titleDate}</p><p className="text-xs text-ink-soft">Ca làm, lịch học, lịch cá nhân và khoảng thời gian rảnh</p></div><span className="inline-flex items-center gap-1 rounded-full bg-white/70 px-2.5 py-1 text-xs text-ink-soft"><Clock3 className="h-3.5 w-3.5"/>24 giờ</span></div>
   <div className="vm-timeline-scroll overflow-x-auto"><div className="relative min-w-[300px]" style={{height:totalHeight}}>
    <div className="absolute inset-0 grid" style={{gridTemplateColumns:'3.25rem minmax(0, 1fr)'}}>
     <div className="relative">{Array.from({length:24},(_,h)=><span key={h} className="absolute right-2 -translate-y-1/2 text-[10px] tabular-nums text-ink-soft" style={{top:h*HOUR_HEIGHT}}>{hourLabel(h)}</span>)}</div>
