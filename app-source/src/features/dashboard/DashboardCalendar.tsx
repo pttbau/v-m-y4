@@ -38,13 +38,13 @@ export default function DashboardCalendar({ month, today, shifts, onAddShift, on
   }, [shifts])
 
   return (
-    <section aria-label="Lịch làm và lịch rảnh" className="cat-calendar rounded-3xl border border-ink/10 bg-white/85 p-3 shadow-soft backdrop-blur sm:p-5">
+    <section aria-label="Lịch làm và lịch cá nhân" className="cat-calendar rounded-3xl border border-ink/10 bg-white/85 p-3 shadow-soft backdrop-blur sm:p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex items-center gap-2">
           <span className="grid h-10 w-10 place-items-center rounded-2xl bg-lavender/50 text-lavender-dark"><CalendarDays className="h-5 w-5" /></span>
           <div>
             <h2 className="text-lg font-semibold">Lịch của bạn</h2>
-            <p className="text-xs text-ink-soft">Ca làm và những khoảng có thể nghỉ</p>
+            <p className="text-xs text-ink-soft">Ca làm, lịch học và việc cá nhân</p>
           </div>
         </div>
         <div className="flex items-center gap-1 rounded-xl bg-cream p-1" aria-label="Kiểu hiển thị lịch">
@@ -79,7 +79,7 @@ export default function DashboardCalendar({ month, today, shifts, onAddShift, on
         })}
       </div>
 
-      <div className="mt-4"><ScheduleBoard date={selected} shifts={shifts} onSelectSlot={(date, start, end) => onAddShift(date, start, end)} /></div>
+      <div className="mt-4"><ScheduleBoard date={selected} shifts={shifts} /></div>
       {/* Selected-day detail is rendered by the shared two-layer board above. */}
 
     </section>
