@@ -2,9 +2,8 @@ import { useState } from 'react'
 import { ChevronDown, ChevronUp } from 'lucide-react'
 import ScheduleTimeline from './ScheduleTimeline'
 import type { WorkShift } from './useShifts'
-export default function ScheduleBoard({ date, shifts, error, onSelectSlot, onSelectShift }: {
-  date: string; shifts: readonly WorkShift[]; error?: string | null
-  onSelectSlot?: (date: string, start: string, end: string) => void
+export default function ScheduleBoard({ date, shifts, onSelectShift }: {
+  date: string; shifts: readonly WorkShift[]
   onSelectShift?: (shift: WorkShift) => void
 }) {
   const [expanded, setExpanded] = useState(false)
