@@ -1,5 +1,4 @@
 import { kindLabels, scheduleKind, type ScheduleKind } from './shiftKind'
-import FreeSlotsPanel from './FreeSlotsPanel'
 import { newShiftDefaults } from './newShiftDefaults'
 import DateInput from '@/components/common/DateInput'
 import { useState, type FormEvent } from 'react'
@@ -69,7 +68,7 @@ export default function AddShiftModal({ open, onClose, onSaved, shift, defaultDa
       hourlyRate: String(segment.hourlyRate),
     })) ?? [],
   )
-  const { addShift, updateShift, shifts: scheduledShifts, error: scheduleError } = useShifts()
+  const { addShift, updateShift } = useShifts()
   const { submitting: saving, run } = useSubmitLock()
   const [error, setError] = useState<string | null>(null)
   const [overlapWarning, setOverlapWarning] = useState<{
@@ -279,7 +278,7 @@ export default function AddShiftModal({ open, onClose, onSaved, shift, defaultDa
           <label className="block">Loại lịch<select aria-label="Loại lịch" className={inputClass} value={kind} onChange={e => setKind(e.target.value as ScheduleKind)}>{Object.entries(kindLabels).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label>
           {kind !== 'work' && <p className="rounded-xl bg-sage/20 p-3">Không tính lương. Lịch này vẫn chiếm thời gian bận.</p>}
           <label className="block" htmlFor="date-shifts-AddShiftModal-1">
-            <span className="mb-1 block font-medium">Ngày làm</span>
+            <span className="mb-1 block font-medium">{kind === 'personal' ? 'Ngày diễn ra' : 'Ngày làm'}</span>
             <DateInput id="date-shifts-AddShiftModal-1" value={date} onChange={(value) => setDate(value)} className={inputClass} required />
           </label>
 
@@ -294,7 +293,6 @@ export default function AddShiftModal({ open, onClose, onSaved, shift, defaultDa
             </label>
           </div>
 
-          <FreeSlotsPanel date={date} shifts={scheduledShifts ?? []} draft={{ id: '__draft__', date, start, end }} excludeId={shift?.id} error={scheduleError} />
 
           {kind === 'work' && !editing && <div className="rounded-2xl border border-sage-dark/20 bg-sage/15 p-3">
             <label className="flex items-center gap-2 font-medium"><input type="checkbox" checked={automaticPay} onChange={(event) => {
