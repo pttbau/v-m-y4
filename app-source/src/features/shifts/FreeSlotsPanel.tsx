@@ -1,32 +1,24 @@
-import { useState } from 'react'
-import { Cloud, Heart, Sparkles } from 'lucide-react'
+import { useMemo, useState } from 'react'
+import { Clock3, Sparkles } from 'lucide-react'
 import { freeSlots, slotTime, weekDates, type ScheduledTime } from './freeSlots'
-import { formatMinutes } from './shiftPay'
-
-export default function FreeSlotsPanel({ date, shifts, draft, excludeId, error }: { date: string; shifts: readonly ScheduledTime[]; draft?: ScheduledTime | undefined; excludeId?: string | undefined; error?: string | null | undefined }) {
-  const [mode, setMode] = useState<'day' | 'week'>('week')
-  let days: { date: string; slots: ReturnType<typeof freeSlots> }[] = [], issue = error
-  try { if (!issue) days = (mode === 'day' ? [date] : weekDates(date)).map(day => ({ date: day, slots: freeSlots(day, shifts, draft, excludeId) })) }
-  catch (e) { issue = (e as Error).message }
-
-  return <section aria-label="Lịch rảnh" className="free-time-panel relative overflow-hidden rounded-3xl border border-sage-dark/20 bg-white/80 p-4 shadow-sm sm:p-5">
-    <div aria-hidden="true" className="pointer-events-none absolute right-4 top-3 flex items-center gap-2 text-lavender-dark/60"><Cloud className="h-6 w-6" /><Heart className="h-4 w-4" /><Sparkles className="h-4 w-4" /></div>
-    <div className="flex flex-wrap items-center justify-between gap-3 pr-20">
-      <div><p className="text-xs font-semibold uppercase tracking-[0.16em] text-sage-dark">Your little pause</p><h3 className="mt-0.5 flex items-center gap-2 text-lg font-semibold">Lịch rảnh <span aria-hidden="true">☁️</span></h3></div>
-      <div className="flex rounded-xl bg-cream p-1">{(['day', 'week'] as const).map(value => <button type="button" key={value} aria-pressed={mode === value} onClick={() => setMode(value)} className={`rounded-lg px-3 py-1.5 text-sm font-medium transition ${mode === value ? 'bg-white text-sage-dark shadow-sm' : 'text-ink-soft hover:text-ink'}`}>{value === 'day' ? 'Ngày' : 'Tuần'}</button>)}</div>
-    </div>
-    <p className="mt-2 text-xs text-ink-soft">Vùng xanh mint là thời gian chưa xếp lịch trong 00:00–24:00. Thời gian nghỉ trong ca vẫn tính là bận.{draft ? ' Đã tính cả giờ đang nhập, chưa lưu.' : ''}</p>
-    {issue ? <p role="status" className="mt-3 rounded-xl bg-blush/30 p-3 text-sm">Chưa thể tính lịch rảnh: {issue}</p> : <>
-      <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-ink-soft"><span className="inline-flex items-center gap-1.5"><i className="h-3 w-3 rounded bg-sage/60 ring-1 ring-sage-dark/20" /> Giờ rảnh</span><span className="inline-flex items-center gap-1.5"><i className="h-3 w-3 rounded border border-ink/10 bg-cream" /> Đã có lịch / ngoài khoảng rảnh</span></div>
-      <div className="mt-3 space-y-3">{days.map(day => {
-        const total = day.slots.reduce((n, s) => n + s.end - s.start, 0)
-        const label = new Date(day.date + 'T12:00:00').toLocaleDateString('vi-VN', { weekday: 'short' })
-        return <div key={day.date} className="rounded-2xl border border-ink/5 bg-cream/55 p-3">
-          <div className="mb-2 flex items-baseline justify-between gap-2"><p className="text-sm font-semibold capitalize">{label} <span className="font-normal text-ink-soft">{day.date.slice(8,10)}/{day.date.slice(5,7)}</span></p><p className="text-sm font-semibold tabular-nums text-sage-dark">{formatMinutes(total)} <span className="text-xs font-normal">rảnh</span></p></div>
-          <div className="flex flex-wrap gap-1.5">{day.slots.length ? day.slots.map(slot => <span key={slot.start} className="rounded-full bg-sage/25 px-2.5 py-1 text-xs font-medium tabular-nums text-sage-dark">{slotTime(slot.start)}–{slotTime(slot.end)}</span>) : <span className="text-xs text-ink-soft">Chưa có khoảng rảnh trong ngày này</span>}</div>
-        </div>
-      })}</div>
-      <div className="mt-3 flex items-center gap-2 rounded-xl bg-lavender/25 px-3 py-2 text-xs text-lavender-dark"><Sparkles className="h-4 w-4 shrink-0" /> Chọn một ngày trên lịch để xem chi tiết các khoảng thời gian.</div>
-    </>}
-  </section>
+type Slot=ReturnType<typeof freeSlots>[number]
+interface Props {date:string;shifts:readonly ScheduledTime[];draft?:ScheduledTime;excludeId?:string;error?:string|null;onSelectSlot?:(date:string,start:string,end:string)=>void}
+const hours=(m:number)=>{const n=m/60;return Number.isInteger(n)?`${n}h`:`${n.toFixed(1)}h`}
+const dayLabel=(d:string)=>new Intl.DateTimeFormat('vi-VN',{weekday:'short',timeZone:'UTC'}).format(new Date(`${d}T00:00:00Z`))
+const dateLabel=(d:string)=>d.split('-').reverse().join('/')
+export default function FreeSlotsPanel({date,shifts,draft,excludeId,error,onSelectSlot}:Props){
+ const [mode,setMode]=useState<'day'|'week'>('day'),[selectedDay,setSelectedDay]=useState(date)
+ const days=useMemo(()=>{try{return(mode==='day'?[date]:weekDates(date)).map(day=>({date:day,slots:freeSlots(day,shifts,draft,excludeId)}))}catch{return[]}},[date,shifts,draft,excludeId,mode])
+ const issue=error||(days.length===0?'Dữ liệu lịch chưa hợp lệ; chưa thể tính thời gian rảnh.':null)
+ const current=days.find(d=>d.date===(mode==='day'?date:selectedDay))??days[0]
+ const total=current?.slots.reduce((s,x)=>s+x.end-x.start,0)??0,longest=current?.slots.reduce((m,x)=>Math.max(m,x.end-x.start),0)??0,busy=1440-total,pct=Math.round(total/1440*100)
+ return <section aria-label="Lịch rảnh" className="vm-scrapbook-panel relative overflow-hidden rounded-[1.6rem] border p-4 sm:p-5">
+  <div className="pointer-events-none absolute -right-5 -top-7 h-24 w-24 rounded-full bg-blush/35 blur-2xl"/><div className="pointer-events-none absolute -bottom-8 -left-5 h-24 w-24 rounded-full bg-sage/30 blur-2xl"/>
+  <div className="relative"><div className="flex flex-wrap items-center justify-between gap-3"><div><p className="flex items-center gap-2 text-sm font-semibold text-ink"><Sparkles className="h-4 w-4 text-blush-dark"/>Khoảng thời gian rảnh</p><p className="mt-1 text-xs text-ink-soft">Tự tính từ lịch đã lưu · không thay đổi dữ liệu ca</p></div><div className="vm-glass-pill flex rounded-full p-1">{(['day','week'] as const).map(v=><button type="button" key={v} aria-pressed={mode===v} onClick={()=>setMode(v)} className={`rounded-full px-3 py-1.5 text-xs font-medium transition ${mode===v?'vm-active-sticker':'text-ink-soft hover:bg-white/60'}`}>{v==='day'?'Ngày':'Tuần'}</button>)}</div></div>
+  {issue?<p role="status" className="mt-4 rounded-xl bg-blush/30 px-3 py-2 text-sm text-blush-dark">{issue}</p>:<>
+   {mode==='week'&&<div className="-mx-1 mt-4 flex snap-x gap-2 overflow-x-auto px-1 pb-2">{days.map(d=>{const sum=d.slots.reduce((s,x)=>s+x.end-x.start,0),active=d.date===(current?.date??selectedDay);return <button key={d.date} type="button" onClick={()=>setSelectedDay(d.date)} aria-pressed={active} className={`vm-glass-pill min-w-[5.2rem] shrink-0 snap-start rounded-2xl px-3 py-2 text-left transition ${active?'vm-active-sticker':''}`}><span className="block text-xs text-ink-soft">{dayLabel(d.date)}</span><span className="mt-0.5 block text-sm font-semibold tabular-nums">{hours(sum)}</span><span className="block text-[10px] text-ink-soft">{dateLabel(d.date)}</span></button>})}</div>}
+   <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3"><div className="vm-summary-tile rounded-2xl p-3"><p className="text-[11px] font-medium uppercase tracking-wide text-ink-soft">Tổng giờ rảnh</p><p className="mt-1 text-xl font-semibold tabular-nums text-sage-dark">{hours(total)}</p></div><div className="vm-summary-tile rounded-2xl p-3"><p className="text-[11px] font-medium uppercase tracking-wide text-ink-soft">Khoảng dài nhất</p><p className="mt-1 text-xl font-semibold tabular-nums text-blush-dark">{hours(longest)}</p></div><div className="vm-summary-tile col-span-2 rounded-2xl p-3 sm:col-span-1"><div className="flex justify-between text-[11px] text-ink-soft"><span>Bận</span><span>Rảnh</span></div><div className="mt-2 flex h-2.5 overflow-hidden rounded-full bg-white/80"><span className="bg-lavender-dark/65" style={{width:`${Math.round(busy/1440*100)}%`}}/><span className="bg-sage-dark" style={{width:`${pct}%`}}/></div><p className="mt-1 text-[11px] text-ink-soft">{pct}% thời gian trong ngày</p></div></div>
+   <div className="mt-4"><p className="mb-2 text-xs font-semibold uppercase tracking-wide text-ink-soft">{mode==='week'?`Các khoảng rảnh · ${dayLabel(current?.date??date)} ${dateLabel(current?.date??date)}`:'Chạm vào khoảng rảnh để thêm ca'}</p>{current?.slots.length?<div className="flex flex-wrap gap-2">{current.slots.map((slot:Slot)=>{const duration=slot.end-slot.start,start=slotTime(slot.start),end=slotTime(slot.end);return <button key={`${slot.start}-${slot.end}`} type="button" disabled={!onSelectSlot} onClick={()=>onSelectSlot?.(current.date,start,end)} className="vm-free-slot inline-flex items-center gap-2 rounded-2xl border px-3 py-2 text-left text-sm transition hover:-translate-y-0.5 disabled:cursor-default disabled:hover:translate-y-0"><span className="grid h-8 w-8 place-items-center rounded-xl bg-white/75 text-sage-dark"><Clock3 className="h-4 w-4"/></span><span><span className="block font-semibold tabular-nums">{start}–{end}</span><span className="block text-[11px] text-ink-soft">Rảnh · {hours(duration)}{onSelectSlot?' · + Ca làm':''}</span></span></button>})}</div>:<p className="rounded-xl bg-white/55 px-3 py-4 text-center text-sm text-ink-soft">Ngày này chưa có khoảng trống.</p>}</div>
+   {draft&&<p className="mt-3 text-[11px] text-ink-soft">Đang tính cả khung giờ bạn nhập, chưa lưu.</p>}
+  </>}</div></section>
 }
