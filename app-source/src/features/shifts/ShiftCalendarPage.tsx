@@ -175,7 +175,7 @@ export default function ShiftCalendarPage({ focusShiftId }: { focusShiftId?: str
 
       </div>
 
-      {selected && <ScheduleBoard date={selected} shifts={shifts} error={error} onSelectSlot={(date, start, end) => setDialog({ kind: 'add', date, start, end })} onSelectShift={(shift) => setDialog({ kind: 'view', shift })} />}
+      {selected && <ScheduleBoard date={selected} shifts={shifts} onSelectShift={(shift) => setDialog({ kind: 'view', shift })} />}
 
       {dialog?.kind === 'add' && (
         <AddShiftModal open defaultDate={dialog.date} defaultStart={dialog.start} defaultEnd={dialog.end} defaultKind={dialog.defaultKind} onClose={close} onSaved={() => setSelected(dialog.date)} key={`add-${dialog.date}-${dialog.start ?? 'default'}-${dialog.defaultKind ?? 'work'}`} />
