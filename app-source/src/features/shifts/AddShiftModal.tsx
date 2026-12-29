@@ -30,6 +30,9 @@ interface AddShiftModalProps {
   shift?: WorkShift | undefined
   /** Ngày điền sẵn khi thêm ca từ một ngày trên lịch. */
   defaultDate?: string | undefined
+  /** Khung giờ điền sẵn khi chọn một khoảng rảnh. */
+  defaultStart?: string | undefined
+  defaultEnd?: string | undefined
 }
 
 const inputClass =
@@ -48,14 +51,14 @@ const clockAt = (start: string, offset: number) => {
   return `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`
 }
 
-export default function AddShiftModal({ open, onClose, onSaved, shift, defaultDate }: AddShiftModalProps) {
+export default function AddShiftModal({ open, onClose, onSaved, shift, defaultDate, defaultStart, defaultEnd }: AddShiftModalProps) {
   const today = vietnamIsoDate()
   const editing = shift !== undefined
   const [automaticPay, setAutomaticPay] = useState(!editing)
   const [kind, setKind] = useState<ScheduleKind>(shift ? scheduleKind(shift) : 'work')
   const [date, setDate] = useState(shift?.date ?? defaultDate ?? today)
-  const [start, setStart] = useState(shift ? shift.start.slice(0, 5) : '08:00')
-  const [end, setEnd] = useState(shift ? shift.end.slice(0, 5) : '17:00')
+  const [start, setStart] = useState(shift ? shift.start.slice(0, 5) : defaultStart ?? '08:00')
+  const [end, setEnd] = useState(shift ? shift.end.slice(0, 5) : defaultEnd ?? '17:00')
   const [breakMinutes, setBreakMinutes] = useState(shift ? shift.breakMinutes : 0)
   const [place, setPlace] = useState(shift?.place ?? '')
   const [hourlyRate, setHourlyRate] = useState(shift ? String(shift.hourlyRate) : '')
