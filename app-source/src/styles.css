@@ -214,7 +214,8 @@ aside nav a[class*="bg-sage/30"] {
 
 /* Soft Pastel Scrapbook / Glassmorphism — schedule surfaces only. */
 .vm-scrapbook-panel,
-.vm-calendar-card {
+.vm-calendar-card,
+.vm-schedule-board {
   background:
     radial-gradient(ellipse at 96% 0%, color-mix(in oklch, var(--vm-blush) 24%, transparent), transparent 19rem),
     radial-gradient(ellipse at 0% 100%, color-mix(in oklch, var(--vm-sage) 20%, transparent), transparent 21rem),
@@ -287,3 +288,5 @@ aside nav a[class*="bg-sage/30"] {
   box-shadow: 0 3px 10px -7px rgb(85 62 75 / 55%);
   pointer-events: none;
 }
+
+.vm-schedule-board { position: relative; overflow: hidden; }
