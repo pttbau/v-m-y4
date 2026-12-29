@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from 'react'
-import { CalendarDays, CalendarPlus, Sparkles } from 'lucide-react'
+import { CalendarDays, CalendarPlus, Clock3, Sparkles } from 'lucide-react'
 import { weekDates } from '@/features/shifts/freeSlots'
 import { scheduleStyle } from '@/features/shifts/shiftKind'
 import type { WorkShift } from '@/features/shifts/useShifts'
 import { weekdayLabel } from '@/lib/format'
 import ScheduleBoard from '@/features/shifts/ScheduleBoard'
+import FreeSlotsPanel from '@/features/shifts/FreeSlotsPanel'
 
 type View = 'week' | 'month'
 
@@ -13,10 +14,11 @@ export default function DashboardCalendar({ month, today, shifts, onAddShift, on
   today: string
   shifts: readonly WorkShift[]
   onAddShift: (date: string, start?: string, end?: string) => void
-  onAddPersonal: (date: string) => void
+  onAddPersonal: (date: string, start?: string, end?: string) => void
 }) {
   const [selected, setSelected] = useState(today)
   const [view, setView] = useState<View>('week')
+  const [showFreeTime, setShowFreeTime] = useState(false)
 
   useEffect(() => {
     if (!selected.startsWith(month)) setSelected(today.startsWith(month) ? today : `${month}-01`)
@@ -52,11 +54,10 @@ export default function DashboardCalendar({ month, today, shifts, onAddShift, on
           <button type="button" aria-pressed={view === 'month'} onClick={() => setView('month')} className={`rounded-lg px-3 py-1.5 text-xs font-medium ${view === 'month' ? 'bg-white text-sage-dark shadow-sm' : 'text-ink-soft'}`}>Tháng</button>
         </div>
         <div className="flex shrink-0 flex-nowrap items-center gap-1.5 sm:gap-2">
-          <button type="button" onClick={() => onAddShift(selected)} className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-sage/30 px-2.5 py-2 text-[11px] font-semibold sm:px-3.5 sm:text-xs text-sage-dark transition hover:bg-sage/45"><CalendarPlus className="h-3.5 w-3.5"/>+ Ca làm</button>
-          <button type="button" onClick={() => onAddPersonal(selected)} className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-blush-dark/15 bg-blush/35 px-2.5 py-2 text-[11px] font-semibold sm:px-3.5 sm:text-xs text-blush-dark transition hover:bg-blush/55"><Sparkles className="h-3.5 w-3.5"/>Khoảng thời gian rảnh</button>
+          <button type="button" onClick={() => onAddShift(selected)} className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-sage/30 px-2.5 py-2 text-[11px] font-semibold text-sage-dark transition hover:bg-sage/45 sm:px-3.5 sm:text-xs"><CalendarPlus className="h-3.5 w-3.5"/>+ Ca làm</button>
+          <button type="button" aria-expanded={showFreeTime} aria-controls="dashboard-free-time-panel" onClick={() => setShowFreeTime(value => !value)} className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-blush-dark/15 px-2.5 py-2 text-[11px] font-semibold transition sm:px-3.5 sm:text-xs ${showFreeTime?'bg-blush/60 text-blush-dark':'bg-blush/35 text-blush-dark hover:bg-blush/55'}`}><Sparkles className="h-3.5 w-3.5"/><span className="hidden sm:inline">Khoảng thời gian rảnh</span><span className="sm:hidden">Khoảng rảnh</span></button>
         </div>
       </div>
-
 
       <div className="mt-3 grid grid-cols-7 gap-1 text-center text-[11px] font-medium text-ink-soft sm:gap-2">
         {['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'].map(day => <span key={day} className="py-1">{day}</span>)}
@@ -72,16 +73,14 @@ export default function DashboardCalendar({ month, today, shifts, onAddShift, on
               <span className="block text-sm tabular-nums">{Number(day.slice(-2))}</span>
               {hasMarkers && <span className="mt-1 flex min-h-2 items-center justify-center gap-1">
                 {dayShifts.slice(0, 3).map(s => <i key={s.id} className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: scheduleStyle(s).borderLeft.split(' ').at(-1) }} />)}
-                
               </span>}
             </button>
           )
         })}
       </div>
 
-      <div className="mt-4"><ScheduleBoard date={selected} shifts={shifts} /></div>
-      {/* Selected-day detail is rendered by the shared two-layer board above. */}
-
+      {showFreeTime && <div id="dashboard-free-time-panel" className="mt-4 scroll-mt-4"><FreeSlotsPanel date={selected} shifts={shifts} slotActionLabel="Thêm lịch cá nhân" onSelectSlot={(date,start,end)=>onAddPersonal(date,start,end)}/></div>}
+      <div className="mt-4"><ScheduleBoard date={selected} shifts={shifts} onAddShift={onAddShift} onAddPersonal={onAddPersonal}/></div>
     </section>
   )
 }
