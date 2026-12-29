@@ -88,7 +88,7 @@ export default function DashboardPage() {
         </StatLink>
       </div>
 
-      {today && <DashboardCalendar month={m} today={today} shifts={shifts} onAddShift={(date, start, end) => setAddShift({ date, start, end })} onAddPersonal={(date) => setAddShift({ date, kind: 'personal' })} />}
+      {today && <DashboardCalendar month={m} today={today} shifts={shifts} onAddShift={(date, start, end) => setAddShift({ date, start, end })} onAddPersonal={(date, start, end) => setAddShift({ date, start, end, kind: 'personal' })} />}
 
       <QuickActions />
 
