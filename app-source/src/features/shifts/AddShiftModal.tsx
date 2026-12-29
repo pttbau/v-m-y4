@@ -1,4 +1,5 @@
 import { kindLabels, scheduleKind, type ScheduleKind } from './shiftKind'
+import FreeSlotsPanel from './FreeSlotsPanel'
 import { newShiftDefaults } from './newShiftDefaults'
 import DateInput from '@/components/common/DateInput'
 import { useState, type FormEvent } from 'react'
@@ -68,7 +69,7 @@ export default function AddShiftModal({ open, onClose, onSaved, shift, defaultDa
       hourlyRate: String(segment.hourlyRate),
     })) ?? [],
   )
-  const { addShift, updateShift } = useShifts()
+  const { addShift, updateShift, shifts: scheduledShifts, error: scheduleError } = useShifts()
   const { submitting: saving, run } = useSubmitLock()
   const [error, setError] = useState<string | null>(null)
   const [overlapWarning, setOverlapWarning] = useState<{
@@ -292,6 +293,21 @@ export default function AddShiftModal({ open, onClose, onSaved, shift, defaultDa
               <TimePicker24 label="Giờ kết thúc" value={end} onChange={changeEnd} />
             </label>
           </div>
+
+          <FreeSlotsPanel
+            date={date}
+            shifts={scheduledShifts}
+            error={scheduleError}
+            actionLabel="Chọn khoảng này"
+            slotActionLabel={kind === 'personal' ? 'Điền thời gian này' : 'Dùng giờ này'}
+            slotHeading={kind === 'personal' ? 'Chọn khoảng rảnh cho việc cá nhân / sự kiện' : 'Chọn khoảng rảnh để thêm ca'}
+            onSelectSlot={(slotDate, slotStart, slotEnd) => {
+              setDate(slotDate)
+              setStart(slotStart)
+              setEnd(slotEnd)
+              setError(null)
+            }}
+          />
 
 
           {kind === 'work' && !editing && <div className="rounded-2xl border border-sage-dark/20 bg-sage/15 p-3">
