@@ -8,6 +8,7 @@ import MonthSwitcher, { monthLabel } from '@/components/common/MonthSwitcher'
 import StatCard from '@/components/common/StatCard'
 import ConfirmModal from '@/features/income/ConfirmModal'
 import AddShiftModal from '@/features/shifts/AddShiftModal'
+import FreeSlotsPanel from '@/features/shifts/FreeSlotsPanel'
 import { isPaidWork, kindLabels, scheduleKind, scheduleStyle } from '@/features/shifts/shiftKind'
 import { formatMinutes, shiftPay } from '@/features/shifts/shiftPay'
 import { useShifts, type WorkShift } from '@/features/shifts/useShifts'
@@ -28,7 +29,7 @@ export default function DashboardPage() {
   const { shifts, error: shiftsError } = useShifts()
   const [today, setToday] = useState<string | null>(null)
   const [month, setMonth] = useState<string | null>(null)
-  const [addShift, setAddShift] = useState(false)
+  const [addShift, setAddShift] = useState<{ date: string; start?: string; end?: string } | null>(null)
   const [removing, setRemoving] = useState<Activity | null>(null)
 
   useEffect(() => {
@@ -151,11 +152,12 @@ export default function DashboardPage() {
           )}
         </Card>
 
-        <Card>
+        <Card className="vm-calendar-card">
           <CardHeader title="Lịch làm" action={<Link to="/lich-lam" className={linkCls}>Mở lịch <ArrowRight className="h-3.5 w-3.5" /></Link>} />
+          {today && <div className="mb-4"><FreeSlotsPanel date={today} shifts={shifts} error={shiftsError} onSelectSlot={(date, start, end) => setAddShift({ date, start, end })} /></div>}
           {ready && !timeline.last && timeline.upcoming.length === 0 ? (
             <EmptyState icon={CalendarDays} tint="bg-sky text-sky-dark" title="Chưa có ca làm nào">
-              <button type="button" onClick={() => setAddShift(true)} className={`${linkCls} mt-1`}><CalendarPlus className="h-3.5 w-3.5" /> Thêm ca đầu tiên</button>
+              <button type="button" onClick={() => setAddShift({ date: today ?? todayIso() })} className={`${linkCls} mt-1`}><CalendarPlus className="h-3.5 w-3.5" /> Thêm ca đầu tiên</button>
             </EmptyState>
           ) : (
             <div className="space-y-3">
@@ -206,7 +208,7 @@ export default function DashboardPage() {
       </div>
 
       {addShift && (
-        <AddShiftModal open onClose={() => setAddShift(false)} onSaved={() => setAddShift(false)} />
+        <AddShiftModal open defaultDate={addShift.date} defaultStart={addShift.start} defaultEnd={addShift.end} onClose={() => setAddShift(null)} onSaved={() => setAddShift(null)} key={`overview-add-${addShift.date}-${addShift.start ?? 'default'}`} />
       )}
       {removing && (
         <ConfirmModal title="Xoá khoản chi?" icon={Trash2} tint="blush" confirmLabel="Xoá khoản chi" danger onClose={() => setRemoving(null)}
