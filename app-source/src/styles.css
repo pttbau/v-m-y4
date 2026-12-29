@@ -436,3 +436,176 @@ main .rounded-2xl.border {
     radial-gradient(ellipse at 12% 50%, #e9bfd0 0 18%, transparent 20%),
     radial-gradient(circle at 50% 50%, #c9a9b9 0 12%, transparent 14%);
 }
+
+
+/* ── Ví Mây · Starry cream / rose galaxy global skin ─────────────────────
+   Visual layer only: preserve route structure, data, controls and category hues.
+   Decorative layers are click-through; text surfaces remain opaque enough to read.
+*/
+:root {
+  --vm-glass: rgb(255 253 251 / 90%);
+  --vm-glass-strong: rgb(255 255 255 / 94%);
+  --vm-glass-border: rgb(222 190 205 / 48%);
+  --vm-shadow-glass: 0 14px 38px -28px rgb(104 73 91 / 34%), inset 0 1px 0 rgb(255 255 255 / 94%);
+}
+
+@layer base {
+  body {
+    background-color: #fbf5f3;
+    background-image:
+      radial-gradient(ellipse at 14% 8%, rgb(255 222 231 / 70%) 0, transparent 27rem),
+      radial-gradient(ellipse at 88% 18%, rgb(232 218 242 / 66%) 0, transparent 30rem),
+      radial-gradient(ellipse at 72% 82%, rgb(255 232 221 / 58%) 0, transparent 28rem),
+      radial-gradient(ellipse at 8% 92%, rgb(233 225 244 / 52%) 0, transparent 25rem),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cg fill='%23fff' opacity='.76'%3E%3Ccircle cx='18' cy='26' r='1.4'/%3E%3Ccircle cx='74' cy='14' r='1'/%3E%3Ccircle cx='142' cy='42' r='1.5'/%3E%3Ccircle cx='36' cy='108' r='1'/%3E%3Ccircle cx='116' cy='94' r='1.2'/%3E%3Ccircle cx='162' cy='148' r='1'/%3E%3C/g%3E%3Cg fill='%23d9b8ce' opacity='.48'%3E%3Cpath d='M92 34l2.5 6.5 6.5 2.5-6.5 2.5-2.5 6.5-2.5-6.5-6.5-2.5 6.5-2.5z'/%3E%3Cpath d='M22 146l1.8 4.5 4.5 1.8-4.5 1.8-1.8 4.5-1.8-4.5-4.5-1.8 4.5-1.8z'/%3E%3C/g%3E%3C/svg%3E");
+    background-size: auto, auto, auto, auto, 180px 180px;
+    background-attachment: fixed;
+  }
+}
+
+.vm-app-shell {
+  position: relative;
+  isolation: isolate;
+  z-index: 1;
+  min-height: 100vh;
+}
+
+/* Soft blurred galaxy glow and tiny stars stay behind the app content. */
+.vm-app-shell::before,
+.vm-app-shell::after {
+  content: "";
+  position: fixed;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: 9999px;
+}
+.vm-app-shell::before {
+  width: min(42vw, 520px);
+  height: min(42vw, 520px);
+  top: 22vh;
+  right: -14vw;
+  background: radial-gradient(circle, rgb(219 190 232 / 25%), rgb(245 216 229 / 12%) 48%, transparent 72%);
+  filter: blur(28px);
+}
+.vm-app-shell::after {
+  width: min(38vw, 460px);
+  height: min(38vw, 460px);
+  left: 8vw;
+  bottom: -12vh;
+  background: radial-gradient(circle, rgb(255 218 225 / 32%), rgb(239 225 243 / 12%) 52%, transparent 74%);
+  filter: blur(32px);
+}
+
+/* Glass navigation and page surfaces: 90% opaque for dependable contrast. */
+.vm-glass-nav,
+.vm-mobile-bar,
+.vm-mobile-drawer {
+  background: var(--vm-glass);
+  border-color: var(--vm-glass-border);
+  box-shadow: var(--vm-shadow-glass);
+  backdrop-filter: blur(16px) saturate(1.08);
+  -webkit-backdrop-filter: blur(16px) saturate(1.08);
+}
+.vm-glass-nav {
+  border-right: 1px solid var(--vm-glass-border);
+}
+.vm-mobile-bar {
+  background: rgb(255 251 250 / 94%);
+}
+.vm-mobile-drawer {
+  background: rgb(255 250 248 / 97%);
+}
+main .rounded-3xl.border,
+main .rounded-2xl.border,
+main .rounded-xl.border,
+main .vm-schedule-board,
+main .vm-timeline-shell,
+main .vm-scrapbook-panel {
+  background-color: var(--vm-glass);
+  border-color: var(--vm-glass-border);
+  box-shadow: var(--vm-shadow-glass);
+  backdrop-filter: blur(12px) saturate(1.06);
+  -webkit-backdrop-filter: blur(12px) saturate(1.06);
+}
+
+/* Keep interactive labels and calendar cells clean; no texture behind their text. */
+main button,
+main a,
+main input,
+main textarea,
+main select,
+main [role="button"] {
+  text-shadow: none;
+}
+main :is(h1,h2,h3,h4,p,span,label,time) {
+  text-rendering: optimizeLegibility;
+}
+
+/* Small coquette details live at edges only and never intercept pointer/touch input. */
+.vm-brand-mark {
+  position: relative;
+  box-shadow: 0 5px 15px -9px rgb(105 74 96 / 48%), inset 0 1px 0 white;
+}
+.vm-brand-mark::after {
+  content: "✿";
+  position: absolute;
+  top: -8px;
+  right: -7px;
+  color: #d79ab7;
+  font-size: 13px;
+  line-height: 1;
+  pointer-events: none;
+}
+.vm-sidebar-content {
+  position: relative;
+}
+.vm-sidebar-content::after {
+  content: "✧  ♡  ✧";
+  margin-top: auto;
+  padding: 10px 8px 4px;
+  color: rgb(179 139 170 / 64%);
+  font-size: 13px;
+  letter-spacing: .28em;
+  text-align: center;
+  pointer-events: none;
+}
+.vm-mobile-bar > span {
+  position: relative;
+}
+.vm-mobile-bar > span::after {
+  content: "✦";
+  position: absolute;
+  top: -5px;
+  right: -13px;
+  color: #c99ab7;
+  font-size: 11px;
+  pointer-events: none;
+}
+.vm-app-shell main {
+  position: relative;
+}
+.vm-app-shell main::after {
+  content: "✧";
+  position: fixed;
+  right: 22px;
+  bottom: 18px;
+  z-index: -1;
+  color: rgb(201 164 191 / 30%);
+  font-size: 30px;
+  pointer-events: none;
+}
+
+@media (max-width: 767px) {
+  body { background-attachment: scroll; }
+  .vm-app-shell::before { width: 280px; height: 280px; right: -150px; top: 18vh; opacity: .65; }
+  .vm-app-shell::after { width: 250px; height: 250px; left: -150px; bottom: -8vh; opacity: .55; }
+  .vm-sidebar-content::after { display: none; }
+  .vm-app-shell main::after { right: 8px; bottom: 8px; font-size: 22px; }
+}
+@media (max-width: 380px) {
+  .vm-mobile-bar { padding-inline: .75rem; }
+  .vm-mobile-bar > span { font-size: .95rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vm-glass-nav, .vm-mobile-bar, .vm-mobile-drawer { backdrop-filter: none; -webkit-backdrop-filter: none; }
+}
