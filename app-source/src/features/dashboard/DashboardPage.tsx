@@ -27,7 +27,7 @@ export default function DashboardPage() {
   const { shifts, error: shiftsError } = useShifts()
   const [today, setToday] = useState<string | null>(null)
   const [month, setMonth] = useState<string | null>(null)
-  const [addShift, setAddShift] = useState(false)
+  const [addShift, setAddShift] = useState<{ date: string; start?: string; end?: string } | null>(null)
   const [removing, setRemoving] = useState<Activity | null>(null)
 
   useEffect(() => {
@@ -87,7 +87,7 @@ export default function DashboardPage() {
         </StatLink>
       </div>
 
-      {today && <DashboardCalendar month={m} today={today} shifts={shifts} onAddShift={() => setAddShift(true)} />}
+      {today && <DashboardCalendar month={m} today={today} shifts={shifts} onAddShift={(date, start, end) => setAddShift({ date, start, end })} />}
 
       <QuickActions />
 
@@ -180,7 +180,7 @@ export default function DashboardPage() {
       </div>
 
       {addShift && (
-        <AddShiftModal open onClose={() => setAddShift(false)} onSaved={() => setAddShift(false)} />
+        <AddShiftModal open defaultDate={addShift.date} defaultStart={addShift.start} defaultEnd={addShift.end} onClose={() => setAddShift(null)} onSaved={() => setAddShift(null)} key={`dashboard-shift-${addShift.date}-${addShift.start ?? 'default'}`} />
       )}
       {removing && (
         <ConfirmModal title="Xoá khoản chi?" icon={Trash2} tint="blush" confirmLabel="Xoá khoản chi" danger onClose={() => setRemoving(null)}
