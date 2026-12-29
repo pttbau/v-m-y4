@@ -17,7 +17,7 @@ export default function ScheduleTimeline({ date, shifts, onSelect }: {
   shifts: readonly WorkShift[]
   onSelect?: (shift: WorkShift) => void
 }) {
-  const items = shifts.filter(s => s.date === date).slice().sort((a, b) => a.start.localeCompare(b.start))
+  const items = shifts.filter(s => s.date === date && (scheduleKind(s) === 'work' || scheduleKind(s) === 'personal')).slice().sort((a, b) => a.start.localeCompare(b.start))
   return (
     <section aria-label="Lưới lịch trong ngày" className="vm-timeline-shell overflow-hidden rounded-[1.5rem] border p-3 sm:p-4">
       <div className="mb-3 flex items-center justify-between gap-2">
