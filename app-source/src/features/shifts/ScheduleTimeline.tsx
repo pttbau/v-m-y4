@@ -7,7 +7,7 @@ const HOUR_HEIGHT=56, totalHeight=24*HOUR_HEIGHT
 const minutes=(v:string)=>{const [h,m]=v.split(':').map(Number);return h*60+m}
 const hourLabel=(h:number)=>`${String(h).padStart(2,'0')}:00`
 export default function ScheduleTimeline({date,shifts,onSelect}:{date:string;shifts:readonly WorkShift[];onSelect?:(shift:WorkShift)=>void}) {
- const items=shifts.filter(s=>s.date===date&&(scheduleKind(s)==='work'||scheduleKind(s)==='personal')).slice().sort((a,b)=>a.start.localeCompare(b.start))
+ const items=shifts.filter(s=>s.date===date).slice().sort((a,b)=>a.start.localeCompare(b.start))
  const lanes:number[]=[]
  const placed=items.map(shift=>{const start=minutes(shift.start),end=minutes(shift.end),duration=end>start?end-start:1440-start+end,visibleDuration=Math.min(duration,1440-start);let lane=lanes.findIndex(end=>end<=start);if(lane<0)lane=lanes.length;lanes[lane]=start+visibleDuration;return {shift,start,duration,visibleDuration,lane}})
  const laneCount=Math.max(1,lanes.length)
