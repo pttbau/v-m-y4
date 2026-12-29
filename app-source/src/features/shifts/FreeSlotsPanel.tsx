@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Clock3, Sparkles } from 'lucide-react'
 import { freeSlots, slotTime, weekDates, type ScheduledTime } from './freeSlots'
-import { formatMinutes } from './shiftPay'
 
 type Slot = ReturnType<typeof freeSlots>[number]
 interface FreeSlotsPanelProps {
