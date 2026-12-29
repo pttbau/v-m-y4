@@ -44,7 +44,7 @@ export default function DashboardCalendar({ month, today, shifts, onAddShift, on
           <span className="grid h-10 w-10 place-items-center rounded-2xl bg-lavender/50 text-lavender-dark"><CalendarDays className="h-5 w-5" /></span>
           <div>
             <h2 className="text-lg font-semibold">Lịch của bạn</h2>
-            <p className="text-xs text-ink-soft">Ca làm, lịch học và việc cá nhân</p>
+            <p className="text-xs text-ink-soft">Ca làm và những khoảng có thể nghỉ</p>
           </div>
         </div>
         <div className="flex items-center gap-1 rounded-xl bg-cream p-1" aria-label="Kiểu hiển thị lịch">
@@ -53,7 +53,7 @@ export default function DashboardCalendar({ month, today, shifts, onAddShift, on
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <button type="button" onClick={() => onAddShift(selected)} className="inline-flex items-center gap-1 rounded-full bg-sage/30 px-3.5 py-2 text-xs font-semibold text-sage-dark transition hover:bg-sage/45"><CalendarPlus className="h-3.5 w-3.5"/>+ Ca làm</button>
-          <button type="button" onClick={() => onAddPersonal(selected)} className="inline-flex items-center gap-1 rounded-full border border-blush-dark/15 bg-blush/35 px-3.5 py-2 text-xs font-semibold text-blush-dark transition hover:bg-blush/55"><Sparkles className="h-3.5 w-3.5"/>Lịch rảnh</button>
+          <button type="button" onClick={() => onAddPersonal(selected)} className="inline-flex items-center gap-1 rounded-full border border-blush-dark/15 bg-blush/35 px-3.5 py-2 text-xs font-semibold text-blush-dark transition hover:bg-blush/55"><Sparkles className="h-3.5 w-3.5"/>Khoảng thời gian rảnh</button>
         </div>
       </div>
 
@@ -68,7 +68,7 @@ export default function DashboardCalendar({ month, today, shifts, onAddShift, on
           const isSelected = selected === day
           const hasMarkers = dayShifts.length > 0
           return (
-            <button key={day} type="button" onClick={() => setSelected(day)} aria-pressed={isSelected} aria-label={`${weekdayLabel(day)} ${day}, ${dayShifts.length} mục lịch`} className={`min-h-[58px] rounded-xl border p-1.5 text-center transition sm:min-h-[68px] sm:p-2 ${isSelected ? 'border-sage-dark bg-sage/20 ring-1 ring-sage/30' : 'border-ink/5 bg-white/70 hover:bg-lavender/20'} ${day === today ? 'font-semibold' : ''}`}>
+            <button key={day} type="button" onClick={() => setSelected(day)} aria-pressed={isSelected} aria-label={`${weekdayLabel(day)} ${day}, ${dayShifts.length} mục lịch`} className={`min-h-[58px] rounded-xl border p-1.5 text-center transition sm:min-h-[68px] sm:p-2 ${isSelected ? 'border-sage-dark/25 bg-sage/20 ring-1 ring-sage/20' : 'border-transparent bg-white/55 hover:bg-lavender/20'} ${day === today ? 'font-semibold' : ''}`}>
               <span className="block text-sm tabular-nums">{Number(day.slice(-2))}</span>
               {hasMarkers && <span className="mt-1 flex min-h-2 items-center justify-center gap-1">
                 {dayShifts.slice(0, 3).map(s => <i key={s.id} className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: scheduleStyle(s).borderLeft.split(' ').at(-1) }} />)}
