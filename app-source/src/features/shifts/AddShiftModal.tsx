@@ -154,7 +154,7 @@ export default function AddShiftModal({ open, onClose, onSaved, shift, defaultDa
         ? await updateShift(shift.id, input, confirmedOverlaps)
         : await addShift(input, confirmedOverlaps)
       overlaps = mutation.overlaps
-      if (mutation.error) return 'Không lưu được ca làm: ' + mutation.error
+      if (mutation.error) return 'Không lưu được lịch: ' + mutation.error
       if (!mutation.saved) return 'overlap'
       return null
     })
@@ -175,9 +175,9 @@ export default function AddShiftModal({ open, onClose, onSaved, shift, defaultDa
     e.preventDefault()
     setError(null)
 
-    if (!date) return setError('Vui lòng chọn ngày làm.')
+    if (!date) return setError(kind === 'personal' ? 'Vui lòng chọn ngày diễn ra.' : 'Vui lòng chọn ngày làm.')
     const duration = shiftDurationMinutes(start, end)
-    if (duration <= 0) return setError('Ca làm phải có thời lượng lớn hơn 0 phút.')
+    if (duration <= 0) return setError('Khoảng thời gian phải có thời lượng lớn hơn 0 phút.')
 
     const parsedSegments: PayRateSegment[] | undefined = !automaticPay && splitPay
       ? segments.map((segment) => ({
@@ -219,10 +219,10 @@ export default function AddShiftModal({ open, onClose, onSaved, shift, defaultDa
     const dateLabel = firstOverlap.date.split('-').reverse().join('/')
     return (
       <ConfirmModal
-        title="Ca làm bị trùng giờ"
+        title="Lịch bị trùng giờ"
         icon={AlertTriangle}
         tint="butter"
-        confirmLabel="Vẫn lưu ca"
+        confirmLabel="Vẫn lưu lịch"
         cancelLabel="Kiểm tra lại"
         submitting={saving}
         submittingLabel="Đang lưu…"
@@ -231,13 +231,13 @@ export default function AddShiftModal({ open, onClose, onSaved, shift, defaultDa
       >
         <div className="space-y-4 text-sm text-ink-soft">
           <div className="rounded-2xl border border-butter-dark/20 bg-butter/35 p-4">
-            <p className="font-medium text-ink">Ca làm này có thời gian trùng với một ca đã được ghi nhận.</p>
+            <p className="font-medium text-ink">Khoảng thời gian này đang trùng với một mục lịch đã được ghi nhận.</p>
             <p className="mt-2 leading-relaxed">
-              Bạn có thể đang ghi nhận hai công việc khác nhau. Hãy kiểm tra lại để tránh tính nhầm giờ hoặc thu nhập.
+              Hãy kiểm tra lại để tránh ghi nhận trùng lịch.
             </p>
           </div>
           <div className="rounded-2xl border border-ink/10 bg-white/70 p-4">
-            <p className="font-semibold text-ink">{firstOverlap.place || 'Công việc chưa đặt tên'}</p>
+            <p className="font-semibold text-ink">{firstOverlap.place || 'Lịch chưa đặt tên'}</p>
             <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
               <span>Ngày {dateLabel}</span>
               <span className="inline-flex items-center gap-1.5">
