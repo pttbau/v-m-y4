@@ -23,7 +23,7 @@ const time = (t: string) => formatClockTime(t)
 const byStart = (a: WorkShift, b: WorkShift) => a.start.localeCompare(b.start)
 
 type Dialog =
-  | { kind: 'add'; date: string }
+  | { kind: 'add'; date: string; start?: string; end?: string }
   | { kind: 'edit'; shift: WorkShift }
   | { kind: 'view'; shift: WorkShift }
   | { kind: 'delete'; shift: WorkShift }
@@ -109,7 +109,7 @@ export default function ShiftCalendarPage({ focusShiftId }: { focusShiftId?: str
         </div>
       </div>
 
-      {selected && <FreeSlotsPanel date={selected} shifts={shifts} error={error} />}
+      {selected && <FreeSlotsPanel date={selected} shifts={shifts} error={error} onSelectSlot={(date, start, end) => setDialog({ kind: 'add', date, start, end })} />}
 
       {error && <p className="rounded-xl bg-blush/40 px-3 py-2 text-sm text-blush-dark">Không lưu được dữ liệu: {error}</p>}
 
@@ -216,7 +216,7 @@ export default function ShiftCalendarPage({ focusShiftId }: { focusShiftId?: str
       </div>
 
       {dialog?.kind === 'add' && (
-        <AddShiftModal open defaultDate={dialog.date} onClose={close} onSaved={() => setSelected(dialog.date)} key={`add-${dialog.date}`} />
+        <AddShiftModal open defaultDate={dialog.date} defaultStart={dialog.start} defaultEnd={dialog.end} onClose={close} onSaved={() => setSelected(dialog.date)} key={`add-${dialog.date}-${dialog.start ?? 'default'}-${dialog.end ?? 'default'}`} />
       )}
       {dialog?.kind === 'google-import' && <GoogleCalendarImportModal onClose={close} />}
       {dialog?.kind === 'edit' && (
