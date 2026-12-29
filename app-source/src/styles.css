@@ -404,3 +404,18 @@ main .rounded-2xl.border {
   .vm-schedule-board { border-radius: 1.35rem; }
   .vm-timeline-scroll { margin-inline: -2px; }
 }
+
+/* Quiet scenery remains behind the glass surfaces rather than competing with schedule text. */
+.vm-schedule-board,
+.vm-scrapbook-panel,
+.vm-timeline-shell {
+  background-image:
+    radial-gradient(ellipse at 96% 0%, color-mix(in oklch, var(--vm-blush) 23%, transparent), transparent 19rem),
+    radial-gradient(ellipse at 0% 100%, color-mix(in oklch, var(--vm-sage) 18%, transparent), transparent 21rem),
+    linear-gradient(145deg, rgb(255 255 255 / 82%), rgb(255 250 246 / 74%)),
+    url('/pastel-scrapbook-bg.svg');
+  background-position: center, center, center, center;
+  background-size: auto, auto, auto, cover;
+  background-repeat: no-repeat;
+  background-blend-mode: normal, normal, normal, soft-light;
+}
