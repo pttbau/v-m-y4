@@ -119,8 +119,8 @@ export default function ShiftCalendarPage({ focusShiftId }: { focusShiftId?: str
         <StatCard label="Tiền công dự kiến" value={formatMoney(monthPay)} icon={Coins} tint="butter" />
       </div>
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-        <Card className="lg:col-span-2">
+      <div className="grid grid-cols-1 gap-4">
+        <Card>
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
             {month && <MonthSwitcher month={month} onChange={changeMonth} />}
             {today && (
@@ -172,47 +172,6 @@ export default function ShiftCalendarPage({ focusShiftId }: { focusShiftId?: str
           </div>
         </Card>
 
-        <Card>
-          <CardHeader
-            title={selected ? `${weekdayLabel(selected)}, ${formatDate(selected)}` : 'Chọn một ngày'}
-            action={selected && (
-              <button type="button" onClick={() => setDialog({ kind: 'add', date: selected })} className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-sage-dark transition hover:bg-sage/20">
-                <CalendarPlus className="h-3.5 w-3.5" /> Thêm ca
-              </button>
-            )}
-          />
-          {dayShifts.length === 0 ? (
-            <p className="py-8 text-center text-sm text-ink-soft">Không có ca làm nào trong ngày này.</p>
-          ) : (
-            <ul className="space-y-3">
-              {dayShifts.map((s) => {
-                const receipt = receiptForShift(wallet.data, s.id)
-                return (
-                  <li key={s.id}>
-                    <button type="button" onClick={() => setDialog({ kind: 'view', shift: s })} style={scheduleStyle(s)} className="w-full rounded-2xl p-3 text-left text-sm text-ink transition hover:brightness-95">
-                      <div className="flex items-center justify-between gap-2">
-                        <p className="font-medium">{kindLabels[scheduleKind(s)]} · {time(s.start)} – {time(s.end)}</p>
-                        <p className="font-semibold">{isPaidWork(s) ? formatMoney(shiftPay(s)) : `${kindLabels[scheduleKind(s)]} · Không tính lương`}</p>
-                      </div>
-                      <p className="mt-0.5 truncate text-xs text-ink-soft">{s.place || 'Chưa ghi nơi làm'} · {formatMinutes(shiftWorkedMinutes(s))}</p>
-                      <p className={`mt-1 inline-flex rounded-full px-2 py-0.5 text-[11px] font-medium ${
-                        s.source?.type === 'google-calendar'
-                          ? 'bg-lavender/70 text-lavender-dark'
-                          : 'bg-white/70 text-ink-soft'
-                      }`}>
-                        {s.source?.type === 'google-calendar' ? 'Từ Google Calendar' : 'Tạo thủ công'}
-                      </p>
-                      <p className={`mt-1 inline-flex items-center gap-1 text-xs ${receipt ? 'text-sage-dark' : 'text-butter-dark'}`}>
-                        {receipt ? <CheckCircle2 className="h-3 w-3" /> : <CircleDashed className="h-3 w-3" />}
-                        {receipt ? 'Đã nhận tiền trước đây' : isPaidWork(s) ? 'Chưa nhận tiền' : 'Không tính lương'}
-                      </p>
-                    </button>
-                  </li>
-                )
-              })}
-            </ul>
-          )}
-        </Card>
       </div>
 
       {dialog?.kind === 'add' && (
