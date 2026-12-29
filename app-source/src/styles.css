@@ -257,3 +257,15 @@ aside nav a[class*="bg-sage/30"] {
   .vm-scrapbook-panel { border-radius: 1.35rem; }
   .vm-calendar-card { min-width: 0; }
 }
+
+.vm-timeline-shell {
+  border-color: color-mix(in oklch, var(--vm-lavender) 42%, white);
+  background:
+    radial-gradient(ellipse at 100% 0%, color-mix(in oklch, var(--vm-sky) 24%, transparent), transparent 20rem),
+    linear-gradient(145deg, rgb(255 255 255 / 78%), rgb(255 250 246 / 70%));
+  box-shadow: 0 16px 40px -32px rgb(70 58 62 / 35%), inset 0 1px 0 white;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+.vm-timeline-scroll { scrollbar-width: thin; scrollbar-color: rgb(160 150 170 / 35%) transparent; }
+.vm-timeline-scroll > div { min-width: 300px; }
